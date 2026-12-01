@@ -5,6 +5,7 @@ import {
     MarkdownProps,
     MetadataViewContext as PackageContext,
 } from "@hdruk/gwdm-view";
+import { AbpiCategories } from "@/interfaces/Dataset";
 import { MarkDownSanitizedWithHtml } from "@/components/MarkDownSanitizedWithHTML";
 import { escapeMarkdownUnderscores } from "@/utils/dataset";
 import { DuoCodeDetails } from "@/app/[locale]/(logged-out)/dataset/[datasetId]/_gwdm/lib/duoCodeDetails";
@@ -15,6 +16,8 @@ import ProductionSections from "./production/ProductionSections";
 export interface MetadataViewContext extends PackageContext {
     /** DUO code labels from the HDRUK schema; codes show as-is without. */
     duoCodeDetails?: Record<string, DuoCodeDetails>;
+    /** An ABPI entry's answers in the ABPI BioBanks filter categories. */
+    abpiCategories?: AbpiCategories | null;
 }
 
 /**
@@ -33,7 +36,7 @@ export type BaseVocabulary<S extends string = string> = PackageVocabulary<S> & {
 export type MakeComponents = (ctx: MetadataViewContext) => BaseVocabulary;
 
 /** <Prose> text as the production page shows it: sanitised markdown. */
-const GatewayMarkdown = ({ content }: MarkdownProps) => (
+export const GatewayMarkdown = ({ content }: MarkdownProps) => (
     <MarkDownSanitizedWithHtml
         content={escapeMarkdownUnderscores(content)}
         wrapper="span"

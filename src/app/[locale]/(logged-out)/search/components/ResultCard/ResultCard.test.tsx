@@ -231,4 +231,69 @@ describe("ResultCard", () => {
         expect(container.innerHTML).toContain("<em>highlighted</em>");
         expect(screen.getByText("Safe", { exact: false })).toBeInTheDocument();
     });
+
+    describe("ABPI survey records", () => {
+        const renderAbpiCard = () => {
+            const mockResult = generateDatasetMetadataMiniV1();
+
+            return render(
+                <ResultCard
+                    result={{
+                        highlight: mockHighlight,
+                        metadata: {
+                            ...mockResult,
+                            additional: {
+                                abpi: {
+                                    size: "~12,000 participants",
+                                    sampleTypes: "Serum; plasma",
+                                },
+                            },
+                        },
+                        _id: "1",
+                        partner_context: "ABPI",
+                        partner_name:
+                            "Association of the British Pharmaceutical Industry",
+                        team: {
+                            id: 42,
+                            member_of: "",
+                            name: "ABPI",
+                            is_question_bank: false,
+                            has_published_dar_template: false,
+                            is_dar: false,
+                            dar_modal_header: null,
+                            dar_modal_content: null,
+                            dar_modal_footer: null,
+                        },
+                    }}
+                    isCohortDiscoveryDisabled={false}
+                />
+            );
+        };
+
+        it("shows the survey's size and sample types instead of population and dates", () => {
+            renderAbpiCard();
+
+            expect(
+                screen.getByText("Population size: ~12,000 participants")
+            ).toBeInTheDocument();
+            expect(
+                screen.getByText("BioSamples: Serum; plasma")
+            ).toBeInTheDocument();
+            expect(screen.queryByText(/Date range/)).not.toBeInTheDocument();
+        });
+
+        it("hides Quick view and Actions but keeps Add to library", () => {
+            renderAbpiCard();
+
+            expect(
+                screen.queryByRole("button", { name: "Quick view" })
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole("button", { name: /^Actions/ })
+            ).not.toBeInTheDocument();
+            expect(
+                screen.getByRole("button", { name: /Add to library/ })
+            ).toBeInTheDocument();
+        });
+    });
 });

@@ -145,6 +145,7 @@ const DatasetPageShell = ({
         data,
         schema: schema ?? {},
         duoCodeDetails,
+        abpiCategories: dataset.abpi_categories ?? null,
     });
 
     return (
@@ -165,7 +166,10 @@ const DatasetPageShell = ({
                         gap: 2,
                     }}>
                     {!facts.isCaseStudy && (
-                        <ActionBar dataset={chromeDataset} />
+                        <ActionBar
+                            dataset={chromeDataset}
+                            libraryOnly={facts.isCohortBiobank}
+                        />
                     )}
                     <MetadataFormat
                         sourceSchema={facts.sourceSchema}
@@ -218,7 +222,7 @@ const DatasetPageShell = ({
                 )}
             </Box>
 
-            {!facts.isCaseStudy && (
+            {!facts.isCaseStudy && !facts.isCohortBiobank && (
                 <Box sx={{ ...areaSx("stats"), overflow: "hidden" }}>
                     <DatasetStats
                         data={facts.legacyVersion}
@@ -228,7 +232,7 @@ const DatasetPageShell = ({
             )}
 
             <Box sx={mainColumnSx}>
-                {!facts.isCaseStudy && (
+                {!facts.isCaseStudy && !facts.isCohortBiobank && (
                     <Box sx={{ ...areaSx("mindmap"), overflow: "hidden" }}>
                         <DatasetMindMap
                             data={facts.legacyVersion}

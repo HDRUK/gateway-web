@@ -15,8 +15,9 @@ import AccountNav from "@/modules/AccountNav";
 import DesktopNav from "@/modules/DesktopNav";
 import { useIsHomePage } from "@/hooks/useIsHomePage";
 import { StaticImages } from "@/config/images";
-import navItems from "@/config/nav";
+import { getNavItems } from "@/config/nav";
 import { MenuIcon } from "@/consts/icons";
+import { useFeatures } from "@/providers/FeatureProvider";
 
 function Header() {
     const isHome = useIsHomePage();
@@ -29,6 +30,9 @@ function Header() {
 
     const [anchorElement, setAnchorElement] =
         React.useState<null | HTMLElement>(null);
+
+    const { isAbpiBiobanksEnabled } = useFeatures();
+    const navItems = getNavItems({ showAbpiBiobanks: isAbpiBiobanksEnabled });
 
     const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorElement(event.currentTarget);

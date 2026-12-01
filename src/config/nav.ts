@@ -134,4 +134,28 @@ const navItems = [
     },
 ];
 
+/**
+ * The ABPI BioBanks page, shown in the Search menu only while the
+ * RenderSchemaABPI flag is on (the survey is embargoed until 2027-01-11).
+ */
+export const ABPI_BIOBANKS_NAV_ITEM = {
+    label: "ABPI BioBanks Review",
+    href: "/abpi-biobanks",
+};
+
+/** The site navigation, with the flag-gated entries the caller may show. */
+export const getNavItems = ({
+    showAbpiBiobanks = false,
+}: { showAbpiBiobanks?: boolean } = {}) =>
+    showAbpiBiobanks
+        ? navItems.map(item =>
+              item.label === "Search" && item.subItems
+                  ? {
+                        ...item,
+                        subItems: [...item.subItems, ABPI_BIOBANKS_NAV_ITEM],
+                    }
+                  : item
+          )
+        : navItems;
+
 export default navItems;

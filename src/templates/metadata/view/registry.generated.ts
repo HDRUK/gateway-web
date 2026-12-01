@@ -7,43 +7,53 @@
  */
 
 import type { GeneratedTemplate } from "@hdruk/gwdm-view";
-import T0, { meta as m0 } from "./overrides/CROCOD/default/index.mdx";
-import { makeComponents as c0 } from "./overrides/CROCOD/default/components";
-import T1, { meta as m1 } from "./overrides/CRUK/default/index.mdx";
-import T2, { meta as m2 } from "./overrides/HDRUK/default/index.mdx";
-import T3, { meta as m3 } from "./overrides/PRUK/default/index.mdx";
+import T0, { meta as m0 } from "./overrides/ABPI/default/index.mdx";
+import { makeComponents as c0 } from "./overrides/ABPI/default/components";
+import T1, { meta as m1 } from "./overrides/CROCOD/default/index.mdx";
+import { makeComponents as c1 } from "./overrides/CROCOD/default/components";
+import T2, { meta as m2 } from "./overrides/CRUK/default/index.mdx";
+import T3, { meta as m3 } from "./overrides/HDRUK/default/index.mdx";
+import T4, { meta as m4 } from "./overrides/PRUK/default/index.mdx";
 
 export const generatedTemplates: GeneratedTemplate[] = [
     {
-        partner: "CROCOD",
+        partner: "ABPI",
         version: "default",
-        source: "overrides/CROCOD/default/index.mdx",
+        source: "overrides/ABPI/default/index.mdx",
         Template: T0,
         meta: m0,
         makeComponents: c0,
     },
     {
+        partner: "CROCOD",
+        version: "default",
+        source: "overrides/CROCOD/default/index.mdx",
+        Template: T1,
+        meta: m1,
+        makeComponents: c1,
+    },
+    {
         partner: "CRUK",
         version: "default",
         source: "overrides/CRUK/default/index.mdx",
-        Template: T1,
-        meta: m1,
+        Template: T2,
+        meta: m2,
         makeComponents: undefined,
     },
     {
         partner: "HDRUK",
         version: "default",
         source: "overrides/HDRUK/default/index.mdx",
-        Template: T2,
-        meta: m2,
+        Template: T3,
+        meta: m3,
         makeComponents: undefined,
     },
     {
         partner: "PRUK",
         version: "default",
         source: "overrides/PRUK/default/index.mdx",
-        Template: T3,
-        meta: m3,
+        Template: T4,
+        meta: m4,
         makeComponents: undefined,
     },
 ];

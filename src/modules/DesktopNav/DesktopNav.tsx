@@ -1,11 +1,12 @@
 import { Fragment, useState } from "react";
+import { Button } from "@hdruk/ui";
 import { tokens } from "@hdruk/ui/theme";
 import { Box, Divider } from "@mui/material";
-import { Button } from "@hdruk/ui";
 import Link from "@/components/Link";
 import MenuDropdown from "@/components/MenuDropdown";
-import navItems from "@/config/nav";
+import { getNavItems } from "@/config/nav";
 import { ExpandMoreIcon } from "@/consts/icons";
+import { useFeatures } from "@/providers/FeatureProvider";
 
 function DesktopNav() {
     const [anchorElement, setAnchorElement] = useState<null | HTMLElement>(
@@ -22,6 +23,9 @@ function DesktopNav() {
         setMenuItems(subItems);
         setAnchorElement(event);
     };
+
+    const { isAbpiBiobanksEnabled } = useFeatures();
+    const navItems = getNavItems({ showAbpiBiobanks: isAbpiBiobanksEnabled });
 
     return (
         <Box
@@ -62,7 +66,9 @@ function DesktopNav() {
                                 },
                             }}
                             endIcon={
-                                <ExpandMoreIcon sx={{ color: tokens.text.primaryInverse }} />
+                                <ExpandMoreIcon
+                                    sx={{ color: tokens.text.primaryInverse }}
+                                />
                             }
                             onClick={(event: React.MouseEvent<HTMLElement>) =>
                                 handleOpenNav(
