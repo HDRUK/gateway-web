@@ -6,6 +6,7 @@ import { RouteName } from "@/consts/routeName";
 import { fireEvent, render, screen, within } from "@/utils/testUtils";
 import {
     crocodGwdm23Metadata,
+    generateAbpiGwdmDataset,
     generateCrocodGwdmDataset,
     generateCrukGwdmDataset,
     generateGwdmDataset,
@@ -34,6 +35,8 @@ const fixtures: {
     schema: JSONSchemaDocument;
     /** A clinical trial case study, which has no dataset-only chrome. */
     isCaseStudy?: boolean;
+    /** An ABPI survey entry: nothing to request, but it can be saved. */
+    isCohortBiobank?: boolean;
 }[] = [
     {
         name: "HDRUK on GWDM 2.0",
@@ -55,6 +58,12 @@ const fixtures: {
         build: generateCrocodGwdmDataset,
         schema: gwdm23 as JSONSchemaDocument,
         isCaseStudy: true,
+    },
+    {
+        name: "ABPI cohort/biobank on GWDM 2.3",
+        build: generateAbpiGwdmDataset,
+        schema: gwdm23 as JSONSchemaDocument,
+        isCohortBiobank: true,
     },
 ];
 
@@ -93,6 +102,7 @@ describe("DatasetPageShell", () => {
         expect(sources).toContain("overrides/CRUK/default/index.mdx");
         expect(sources).toContain("overrides/PRUK/default/index.mdx");
         expect(sources).toContain("overrides/CROCOD/default/index.mdx");
+        expect(sources).toContain("overrides/ABPI/default/index.mdx");
     });
 
     describe.each(cases)("$label", ({ template, fixture }) => {
@@ -116,17 +126,23 @@ describe("DatasetPageShell", () => {
             expect(
                 screen.getByText("Back to search results")
             ).toBeInTheDocument();
-            // A case study has nothing to request, so no action bar.
-            const actions = [
+            // A case study has nothing to request, so no action bar; an ABPI
+            // entry has nothing to request either, but can be saved.
+            const requests = [
                 "Start a Data Access Request",
                 "Make a general enquiry",
-                "Add to library",
             ].map(label => screen.queryByText(label));
-            actions.forEach(action =>
-                fixture.isCaseStudy
+            requests.forEach(action =>
+                fixture.isCaseStudy || fixture.isCohortBiobank
                     ? expect(action).not.toBeInTheDocument()
                     : expect(action).toBeInTheDocument()
             );
+            const library = screen.queryByText("Add to library");
+            if (fixture.isCaseStudy) {
+                expect(library).not.toBeInTheDocument();
+            } else {
+                expect(library).toBeInTheDocument();
+            }
             expect(screen.getAllByText(title).length).toBeGreaterThan(0);
             expect(
                 screen.getByRole("link", {
@@ -259,7 +275,8 @@ describe("DatasetPageShell", () => {
                 name: /Download data/,
             });
 
-            if (fixture.isCaseStudy) {
+            // Neither a case study nor an ABPI entry has data to download.
+            if (fixture.isCaseStudy || fixture.isCohortBiobank) {
                 expect(download).not.toBeInTheDocument();
             } else {
                 expect(
@@ -392,6 +409,250 @@ describe("DatasetPageShell", () => {
                 screen.getByText("Example additional insights.")
             ).toBeInTheDocument();
             expect(screen.getByText("LENS protocol")).toBeInTheDocument();
+        });
+    });
+
+    describe("an ABPI survey entry", () => {
+        const renderAbpi = () =>
+            render(
+                <DatasetPageShell
+                    dataset={generateAbpiGwdmDataset()}
+                    schema={gwdm23 as JSONSchemaDocument}
+                    template={templateFor("overrides/ABPI/default/index.mdx")}
+                />
+            );
+
+        it("leads with the survey's key facts", () => {
+            renderAbpi();
+
+            expect(
+                screen.getAllByText(
+                    "~12,000 participants; ~40,000 serum and plasma aliquots"
+                ).length
+            ).toBeGreaterThan(0);
+            expect(
+                screen.getAllByText("Serum; plasma; whole blood (DNA)").length
+            ).toBeGreaterThan(0);
+            expect(
+                screen.getAllByText("North West England").length
+            ).toBeGreaterThan(0);
+        });
+
+        describe("key facts panel", () => {
+            const panel = () =>
+                screen.getByRole("region", { name: "Key facts" });
+
+            it("tags the record and credits the review", () => {
+                renderAbpi();
+
+                // Follow-up answered Yes; North West England is in England.
+                expect(
+                    within(panel()).getByText("Longitudinal")
+                ).toBeInTheDocument();
+                expect(
+                    within(panel()).getByText("England · North West England")
+                ).toBeInTheDocument();
+                expect(
+                    within(panel()).getByText(
+                        "Source: ABPI BioBanks Review 2026"
+                    )
+                ).toBeInTheDocument();
+            });
+
+            it("shows each count in the size answer as a number with its caption", () => {
+                const { container } = renderAbpi();
+
+                const tiles = Array.from(
+                    container.querySelectorAll("[data-size-tile]")
+                ).map(tile => [
+                    tile.querySelector("[data-size-number]")?.textContent,
+                    tile.querySelector("[data-size-caption]")?.textContent,
+                ]);
+                expect(tiles).toEqual([
+                    ["~12,000", "participants"],
+                    ["~40,000", "serum and plasma aliquots"],
+                ]);
+            });
+
+            it("shows the filter categories as links to the filtered search", () => {
+                renderAbpi();
+
+                expect(
+                    within(panel())
+                        .getByRole("link", { name: "Cardiovascular" })
+                        .getAttribute("href")
+                ).toContain(
+                    "/abpi-biobanks?abpiTherapeuticArea=Cardiovascular"
+                );
+                expect(
+                    within(panel())
+                        .getByRole("link", { name: "DNA / RNA" })
+                        .getAttribute("href")
+                ).toContain("abpiSampleType=DNA%20%2F%20RNA");
+            });
+
+            it("shows the four access answers, styled by answer", () => {
+                const { container } = renderAbpi();
+
+                const answers = Array.from(
+                    container.querySelectorAll("[data-answer]")
+                ).map(el => [
+                    el
+                        .closest("[data-fact]")
+                        ?.querySelector("[data-fact-label]")?.textContent,
+                    el.getAttribute("data-answer"),
+                ]);
+                expect(answers).toEqual([
+                    ["Industry access", "yes"],
+                    ["EHR link", "uncertain"],
+                    ["Data linkage", "no"],
+                    ["Recall / follow-up", "yes"],
+                ]);
+            });
+
+            it("says when an answer was not provided", () => {
+                const dataset = generateAbpiGwdmDataset();
+                const metadata = dataset.versions[0].metadata.metadata as unknown as {
+                    abpi: { consentAndAccess: Record<string, unknown> };
+                };
+                delete metadata.abpi.consentAndAccess.dataLinkage;
+                const { container } = render(
+                    <DatasetPageShell
+                        dataset={dataset}
+                        schema={gwdm23 as JSONSchemaDocument}
+                        template={templateFor(
+                            "overrides/ABPI/default/index.mdx"
+                        )}
+                    />
+                );
+
+                const missing = container.querySelector(
+                    '[data-answer="not-provided"]'
+                );
+                expect(missing?.textContent).toBe("Not provided");
+            });
+
+            it("links to the full survey wording below", () => {
+                renderAbpi();
+
+                expect(
+                    within(panel())
+                        .getByRole("link", { name: "Show full survey wording" })
+                        .getAttribute("href")
+                ).toBe("#section-abpi");
+            });
+        });
+
+        it("shows the survey answers under their schema labels", () => {
+            const { container } = renderAbpi();
+
+            const abpi = container.querySelector(
+                "#section-abpi"
+            ) as HTMLElement;
+            expect(abpi).not.toBeNull();
+            expect(
+                within(abpi).getByText("Lead organisation / host institution")
+            ).toBeInTheDocument();
+            expect(
+                within(abpi).getByText(
+                    "Application to the access committee; cost-recovery charges apply."
+                )
+            ).toBeInTheDocument();
+        });
+
+        it("shows an inferred value as a label, not raw brackets", () => {
+            const { container } = renderAbpi();
+
+            expect(
+                screen.getByText("Inferred: from participant information sheet")
+            ).toBeInTheDocument();
+            expect(container.textContent).not.toContain("[Inferred:");
+            expect(
+                screen.getByText("Broad consent for future health research.", {
+                    exact: false,
+                })
+            ).toBeInTheDocument();
+        });
+
+        it("has nothing to request, but can be saved", () => {
+            renderAbpi();
+
+            expect(
+                screen.queryByText("Start a Data Access Request")
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByText("Make a general enquiry")
+            ).not.toBeInTheDocument();
+            // DatasetStats' tile and the mind map are dataset-only.
+            expect(
+                screen.queryByText("Population Size")
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByLabelText("Explore this dataset")
+            ).not.toBeInTheDocument();
+            expect(screen.getByText("Add to library")).toBeInTheDocument();
+        });
+
+        it("labels each yes/no answer with its question", () => {
+            const { container } = renderAbpi();
+            const abpi = container.querySelector(
+                "#section-abpi"
+            ) as HTMLElement;
+
+            expect(within(abpi).queryByText("Answer")).not.toBeInTheDocument();
+            expect(within(abpi).queryByText("Detail")).not.toBeInTheDocument();
+            expect(within(abpi).getByText("EHR link")).toBeInTheDocument();
+            expect(
+                within(abpi).getByText(
+                    "Uncertain – public sources mention linkage to hospital records but do not confirm it."
+                )
+            ).toBeInTheDocument();
+        });
+
+        it("lists each link once, under its title", () => {
+            const { container } = renderAbpi();
+            const abpi = container.querySelector(
+                "#section-abpi"
+            ) as HTMLElement;
+
+            expect(
+                within(abpi).getByRole("link", { name: "Biobank website" })
+            ).toHaveAttribute("href", "https://biobank.example.com/");
+            expect(
+                within(abpi).getAllByRole("link", {
+                    name: "https://directory.example.org/biobank/ercb",
+                })
+            ).toHaveLength(1);
+            expect(within(abpi).queryByRole("table")).not.toBeInTheDocument();
+        });
+
+        it("does not show a population size the survey never gave", () => {
+            const { container } = renderAbpi();
+            const summary = container.querySelector(
+                "#section-summary"
+            ) as HTMLElement;
+
+            expect(
+                within(summary).queryByText("Population size")
+            ).not.toBeInTheDocument();
+        });
+
+        it("lists the fields the survey left out, and why", () => {
+            const { container } = renderAbpi();
+
+            const missing = container.querySelector(
+                "#section-missingValues"
+            ) as HTMLElement;
+            expect(missing).not.toBeNull();
+            expect(
+                within(missing).getByText("Supplementary data available")
+            ).toBeInTheDocument();
+            expect(
+                within(missing).getByText("Not provided")
+            ).toBeInTheDocument();
+            expect(within(missing).getAllByText("Not applicable").length).toBe(
+                3
+            );
         });
     });
 

@@ -1,11 +1,7 @@
 import { JSONSchemaDocument } from "@hdruk/gwdm-view";
 import { notFound } from "next/navigation";
 import { DataStatus } from "@/consts/application";
-import {
-    GWDM_SCHEMA_NAME,
-    SCHEMA_NAME,
-    SCHEMA_VERSION,
-} from "@/consts/schema";
+import { GWDM_SCHEMA_NAME, SCHEMA_NAME, SCHEMA_VERSION } from "@/consts/schema";
 import { getDataset, getSchemaFromTraser } from "@/utils/api";
 import DatasetPageShell from "./components/DatasetPageShell";
 import { DuoCodeDetails, toDuoCodeDetails } from "./lib/duoCodeDetails";

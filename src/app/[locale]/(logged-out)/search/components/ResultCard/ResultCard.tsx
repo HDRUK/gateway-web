@@ -44,12 +44,22 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
 
     const highlight = get(result, "highlight");
     const { isLoggedIn } = useAuth();
-    const { _id: datasetId, metadata, team, partner_name: partnerName } = result;
+    const {
+        _id: datasetId,
+        metadata,
+        team,
+        partner_name: partnerName,
+    } = result;
     const showGeneralEnquiry = useGeneralEnquiry();
     const showFeasibilityEnquiry = useFeasibilityEnquiry();
     const { showDARApplicationModal } = useDataAccessRequest();
 
     const resultId = `result-title-${datasetId}`;
+
+    // ABPI survey records describe a cohort or biobank, not a dataset that can
+    // be requested: they show the survey's size and samples, and have no
+    // enquiry/DAR actions or quick view.
+    const abpi = metadata?.additional?.abpi;
 
     const redirectPath = searchParams
         ? `${pathname}?${searchParams.toString()}`
@@ -269,36 +279,42 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
                                         ? t("removeFromLibrary")
                                         : t("addToLibrary")}
                                 </Button>
-                                <Button
-                                    aria-label={`${t("actions")} for ${
-                                        metadata.summary.shortTitle
-                                    }`}
-                                    startIcon={
-                                        <SpeechBubbleIcon
-                                            sx={{ fill: "white" }}
-                                        />
-                                    }
-                                    endIcon={
-                                        <ChevronThinIcon
-                                            fontSize="medium"
-                                            style={{ color: "white" }}
-                                        />
-                                    }
-                                    sx={{
-                                        ml: 2,
-                                        px: 3,
-                                        alignSelf: "flex-start",
-                                    }}
-                                    onClick={handleOpenDropdownMenu}>
-                                    {t("actions")}
-                                </Button>
-                                <MenuDropdown
-                                    handleClose={() => setAnchorElement(null)}
-                                    menuItems={menuItems}
-                                    anchorElement={anchorElement}
-                                    title={metadata.summary.shortTitle}
-                                    stopPropagation
-                                />
+                                {!abpi && (
+                                    <Button
+                                        aria-label={`${t("actions")} for ${
+                                            metadata.summary.shortTitle
+                                        }`}
+                                        startIcon={
+                                            <SpeechBubbleIcon
+                                                sx={{ fill: "white" }}
+                                            />
+                                        }
+                                        endIcon={
+                                            <ChevronThinIcon
+                                                fontSize="medium"
+                                                style={{ color: "white" }}
+                                            />
+                                        }
+                                        sx={{
+                                            ml: 2,
+                                            px: 3,
+                                            alignSelf: "flex-start",
+                                        }}
+                                        onClick={handleOpenDropdownMenu}>
+                                        {t("actions")}
+                                    </Button>
+                                )}
+                                {!abpi && (
+                                    <MenuDropdown
+                                        handleClose={() =>
+                                            setAnchorElement(null)
+                                        }
+                                        menuItems={menuItems}
+                                        anchorElement={anchorElement}
+                                        title={metadata.summary.shortTitle}
+                                        stopPropagation
+                                    />
+                                )}
                             </div>
                         </ResultTitle>
                     }
@@ -338,33 +354,59 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
                                     },
                                     justifyContent: "space-between",
                                 }}>
-                                <Typography
-                                    color={tokens.brand.secondary}
-                                    sx={{ fontSize: 16 }}>
-                                    {t("populationSize")}:{" "}
-                                    {getPopulationSize(
-                                        metadata,
-                                        t("populationSizeNotReported")
-                                    )}
-                                </Typography>
-                                <Typography
-                                    color={tokens.brand.secondary}
-                                    sx={{
-                                        fontSize: 16,
-                                        mb: {
-                                            xs: 1,
-                                            sm: 0,
-                                        },
-                                    }}>
-                                    {t("dateLabel")}: {getDateRange(metadata)}
-                                </Typography>
-                                <Typography>
-                                    <Button
-                                        onClick={handleClickQuickView}
-                                        purpose="secondary">
-                                        {t("showAll")}
-                                    </Button>
-                                </Typography>
+                                {abpi ? (
+                                    <>
+                                        {abpi.size && (
+                                            <Typography
+                                                color={tokens.brand.secondary}
+                                                sx={{ fontSize: 16 }}>
+                                                {`${t("abpiSize")}: ${
+                                                    abpi.size
+                                                }`}
+                                            </Typography>
+                                        )}
+                                        {abpi.sampleTypes && (
+                                            <Typography
+                                                color={tokens.brand.secondary}
+                                                sx={{ fontSize: 16 }}>
+                                                {`${t("abpiSampleTypes")}: ${
+                                                    abpi.sampleTypes
+                                                }`}
+                                            </Typography>
+                                        )}
+                                    </>
+                                ) : (
+                                    <>
+                                        <Typography
+                                            color={tokens.brand.secondary}
+                                            sx={{ fontSize: 16 }}>
+                                            {t("populationSize")}:{" "}
+                                            {getPopulationSize(
+                                                metadata,
+                                                t("populationSizeNotReported")
+                                            )}
+                                        </Typography>
+                                        <Typography
+                                            color={tokens.brand.secondary}
+                                            sx={{
+                                                fontSize: 16,
+                                                mb: {
+                                                    xs: 1,
+                                                    sm: 0,
+                                                },
+                                            }}>
+                                            {t("dateLabel")}:{" "}
+                                            {getDateRange(metadata)}
+                                        </Typography>
+                                        <Typography>
+                                            <Button
+                                                onClick={handleClickQuickView}
+                                                purpose="secondary">
+                                                {t("showAll")}
+                                            </Button>
+                                        </Typography>
+                                    </>
+                                )}
                             </Box>
                         </section>
                     }

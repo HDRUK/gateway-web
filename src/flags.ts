@@ -105,3 +105,11 @@ export const isCollaborativeMetadataOnboardingEnabled = flag({
     key: "CollaborativeMetadataOnboarding",
     adapter,
 });
+
+// The ABPI BioBanks tile and page. Shares the API's RenderSchemaABPI flag, so
+// one switch turns on the ABPI data, the homepage tile and the landing page
+// together (the survey is embargoed until 2027-01-11).
+export const isAbpiBiobanksEnabled = flag({
+    key: "RenderSchemaABPI",
+    adapter,
+});

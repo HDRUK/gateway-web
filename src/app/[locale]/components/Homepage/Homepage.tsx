@@ -78,6 +78,13 @@ const services = [
     // },
 ];
 
+// Shown only while the RenderSchemaABPI flag is on.
+const abpiBiobanksService = {
+    id: "abpiBiobanks",
+    image: StaticImages.LANDING_PAGE.datasets,
+    href: "/abpi-biobanks",
+};
+
 const connectedResources = [
     {
         id: "courses",
@@ -107,9 +114,13 @@ const connectedResources = [
 
 interface HomePageProps {
     cmsContent: PageTemplateHome;
+    showAbpiBiobanks?: boolean;
 }
 
-const HomePage = ({ cmsContent: { page, posts } }: HomePageProps) => {
+const HomePage = ({
+    cmsContent: { page, posts },
+    showAbpiBiobanks = false,
+}: HomePageProps) => {
     const t = useTranslations("pages.home");
     const isTouchDevice = useMediaQuery("(hover: none)");
 
@@ -136,9 +147,16 @@ const HomePage = ({ cmsContent: { page, posts } }: HomePageProps) => {
         [logos]
     );
 
-    const responsiveServices = isTouchDevice
-        ? services.map(service => ({ ...service, text: t("touchDevice") }))
+    const visibleServices = showAbpiBiobanks
+        ? [...services, abpiBiobanksService]
         : services;
+
+    const responsiveServices = isTouchDevice
+        ? visibleServices.map(service => ({
+              ...service,
+              text: t("touchDevice"),
+          }))
+        : visibleServices;
 
     const responsiveServicesConnected = isTouchDevice
         ? connectedResources.map(service => ({

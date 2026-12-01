@@ -119,6 +119,16 @@ interface Metadata {
         isGeneratedUsing: string;
         dataUses: string[];
     };
+    /** Search "mini" view extras, computed by the API's DatasetHydrator. */
+    additional?: {
+        containsBioSamples?: boolean;
+        hasTechnicalMetadata?: boolean;
+        /** Card facts for ABPI survey records; null for every other record. */
+        abpi?: {
+            size?: string | null;
+            sampleTypes?: string | null;
+        } | null;
+    };
     observations?: [
         {
             disambiguatingDescription: string;
@@ -230,6 +240,18 @@ interface Dataset {
      * e.g. HDRUK 4.1.0 - or null when not recorded. Never GWDM's storage model.
      */
     source_schema?: DatasetSchemaInfo | null;
+    /**
+     * An ABPI entry's answers sorted into the ABPI BioBanks filter
+     * categories; null for every other dataset.
+     */
+    abpi_categories?: AbpiCategories | null;
+}
+
+export interface AbpiCategories {
+    therapeuticArea: string[] | null;
+    sampleType: string[] | null;
+    dataHeld: string[] | null;
+    nation: string[] | null;
 }
 
 interface DataCustodianDataset {

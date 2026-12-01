@@ -1,0 +1,43 @@
+{/**
+  * An ABPI cohort and biobank survey entry (GWDM 2.3 `abpi`,
+  * `required.recordType` "cohortBiobank"). Its name, acronym, contact and
+  * funders live in summary; everything else ABPI collected is under `abpi`.
+  * Fields the survey left out are listed in `missingValues` with a reason,
+  * "[Inferred: ...]" tags inside answers show as labels, and each Yes/No
+  * answer shows as one row under its question. DatasetPageShell drops the
+  * dataset-only chrome (access requests, stats, mind map) but keeps the
+  * library button.
+  *
+  * `meta.sections` drives the section nav and must list the sections below,
+  * in the same order - the DatasetPageShell contract test checks it.
+  *
+  * @typedef {import("./components").AbpiVocabulary} MDXProvidedComponents
+  */}
+
+export const meta = {
+  description:
+    "ABPI cohort or biobank - key facts, summary, the survey's answers and what it left out.",
+  sections: ["summary", "abpi", "linkage", "missingValues"],
+};
+
+<AbpiFacts
+  source="Source: ABPI BioBanks Review 2026"
+  answers={[
+    {
+      label: "Industry access",
+      path: "abpi.consentAndAccess.industryAccessibility.answer",
+    },
+    { label: "EHR link", path: "abpi.identification.ehrLink.answer" },
+    { label: "Data linkage", path: "abpi.consentAndAccess.dataLinkage.answer" },
+    { label: "Recall / follow-up", path: "abpi.identification.followUp.answer" },
+  ]}
+/>
+
+{/* The survey gives size as text (in the facts strip), not a count. */}
+<DatasetSection name="summary" exclude={["populationSize"]} />
+
+<DatasetSection name="abpi" />
+
+<DatasetSection name="linkage" />
+
+<DatasetSection name="missingValues" />

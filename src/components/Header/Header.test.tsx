@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import navItems from "@/config/nav";
 import {
     render,
     screen,
@@ -7,10 +8,10 @@ import {
     fireEvent,
     within,
 } from "@/utils/testUtils";
-import navItems from "@/config/nav";
 import { userV1 } from "@/mocks/data";
 import { getAuthInternal } from "@/mocks/handlers/auth";
 import { server } from "@/mocks/server";
+import { FeatureProvider } from "@/providers/FeatureProvider";
 
 describe("Header", () => {
     it("renders the header component", async () => {
@@ -67,6 +68,28 @@ describe("Header", () => {
                 .getAllByRole("menuitem")
                 .map(item => item.textContent)
         ).toEqual(expected);
+    });
+
+    it("offers ABPI BioBanks Review in the navigation menu only when its flag is on", async () => {
+        await act(() =>
+            render(
+                <FeatureProvider feature={{ isAbpiBiobanksEnabled: true }}>
+                    <Header />
+                </FeatureProvider>
+            )
+        );
+
+        await act(async () => {
+            fireEvent.click(
+                screen.getByRole("button", { name: "navigation menu" })
+            );
+        });
+
+        expect(
+            within(await screen.findByRole("menu")).getByRole("menuitem", {
+                name: "ABPI BioBanks Review",
+            })
+        ).toBeInTheDocument();
     });
 
     it("logo image is rendered", async () => {
