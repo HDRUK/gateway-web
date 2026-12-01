@@ -232,6 +232,32 @@ describe("ResultCard", () => {
         expect(screen.getByText("Safe", { exact: false })).toBeInTheDocument();
     });
 
+    it("renders nothing for a hit without metadata", () => {
+        const { container } = render(
+            <ResultCard
+                result={{
+                    highlight: mockHighlight,
+                    // The type says metadata is always there; search hits
+                    // without it do arrive, and are skipped rather than thrown.
+                    metadata: undefined as never,
+                    _id: "1",
+                    team: {
+                        id: 1,
+                        member_of: "",
+                        name: "",
+                        is_question_bank: false,
+                        is_dar: false,
+                        dar_modal_header: null,
+                        dar_modal_content: null,
+                        dar_modal_footer: null,
+                    },
+                }}
+            />
+        );
+
+        expect(container.querySelector("li")).toBeNull();
+    });
+
     describe("ABPI survey records", () => {
         const renderAbpiCard = () => {
             const mockResult = generateDatasetMetadataMiniV1();

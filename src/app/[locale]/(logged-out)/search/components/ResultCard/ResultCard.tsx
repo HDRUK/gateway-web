@@ -59,7 +59,7 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
     // ABPI survey records describe a cohort or biobank, not a dataset that can
     // be requested: they show the survey's size and samples, and have no
     // enquiry/DAR actions or quick view.
-    const abpi = metadata.additional?.abpi;
+    const abpi = metadata?.additional?.abpi;
 
     const redirectPath = searchParams
         ? `${pathname}?${searchParams.toString()}`
