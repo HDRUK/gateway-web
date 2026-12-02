@@ -115,9 +115,8 @@ const DatasetPageShell = ({
 
     // A template can keep the owning team off the page, for records a team
     // hosts but doesn't own.
-    const custodianName = (resolved.meta as GatewayTemplateMeta).hideCustodian
-        ? undefined
-        : facts.custodianName;
+    const hideCustodian = !!(resolved.meta as GatewayTemplateMeta)
+        .hideCustodian;
     const productionSections = isProductionLayout
         ? buildProductionSections(data)
         : [];
@@ -217,7 +216,7 @@ const DatasetPageShell = ({
                 <Typography variant="articleLead" component="h2">
                     {facts.title}
                 </Typography>
-                {custodianName && dataset.team?.id && (
+                {!hideCustodian && facts.custodianName && dataset.team?.id && (
                     <>
                         <Typography variant="articleLead" component="span">
                             -
@@ -225,7 +224,7 @@ const DatasetPageShell = ({
                         <Link
                             variant="articleLead"
                             href={`/${RouteName.DATA_CUSTODIANS_ITEM}/${dataset.team.id}`}>
-                            {custodianName}
+                            {facts.custodianName}
                         </Link>
                     </>
                 )}
@@ -284,7 +283,9 @@ const DatasetPageShell = ({
                 <GwdmSources
                     datasetTypes={facts.datasetTypes}
                     datasetSubTypes={facts.datasetSubTypes}
-                    custodianName={custodianName}
+                    custodianName={
+                        hideCustodian ? undefined : facts.custodianName
+                    }
                     collectionSituations={facts.collectionSituations}
                 />
             </Box>
