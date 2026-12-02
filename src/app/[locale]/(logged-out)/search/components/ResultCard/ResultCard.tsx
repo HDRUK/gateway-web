@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { Button } from "@hdruk/ui";
 import { tokens } from "@hdruk/ui/theme";
 import { Bookmark, BookmarkBorder } from "@mui/icons-material";
@@ -31,12 +31,24 @@ import { Highlight, ResultTitle } from "./ResultCard.styles";
 interface ResultCardProps {
     result: SearchResultDataset;
     isCohortDiscoveryDisabled: boolean;
+    /** Hides the Actions menu (enquiries and data access requests). */
+    hideActions?: boolean;
+    /** Hides the Quick view button. */
+    hideQuickView?: boolean;
+    /** Shown in place of the population size and date range. */
+    details?: ReactNode;
 }
 
 const TRANSLATION_PATH = "pages.search.components.ResultCard";
 const COHORT_DISCOVERY_PATH = "isCohortDiscovery";
 
-const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
+const ResultCard = ({
+    result,
+    isCohortDiscoveryDisabled,
+    hideActions = false,
+    hideQuickView = false,
+    details,
+}: ResultCardProps) => {
     const t = useTranslations(TRANSLATION_PATH);
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -55,11 +67,6 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
     const { showDARApplicationModal } = useDataAccessRequest();
 
     const resultId = `result-title-${datasetId}`;
-
-    // ABPI survey records describe a cohort or biobank, not a dataset that can
-    // be requested: they show the survey's size and samples, and have no
-    // enquiry/DAR actions or quick view.
-    const abpi = metadata?.additional?.abpi;
 
     const redirectPath = searchParams
         ? `${pathname}?${searchParams.toString()}`
@@ -279,7 +286,7 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
                                         ? t("removeFromLibrary")
                                         : t("addToLibrary")}
                                 </Button>
-                                {!abpi && (
+                                {!hideActions && (
                                     <Button
                                         aria-label={`${t("actions")} for ${
                                             metadata.summary.shortTitle
@@ -304,7 +311,7 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
                                         {t("actions")}
                                     </Button>
                                 )}
-                                {!abpi && (
+                                {!hideActions && (
                                     <MenuDropdown
                                         handleClose={() =>
                                             setAnchorElement(null)
@@ -354,28 +361,7 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
                                     },
                                     justifyContent: "space-between",
                                 }}>
-                                {abpi ? (
-                                    <>
-                                        {abpi.size && (
-                                            <Typography
-                                                color={tokens.brand.secondary}
-                                                sx={{ fontSize: 16 }}>
-                                                {`${t("abpiSize")}: ${
-                                                    abpi.size
-                                                }`}
-                                            </Typography>
-                                        )}
-                                        {abpi.sampleTypes && (
-                                            <Typography
-                                                color={tokens.brand.secondary}
-                                                sx={{ fontSize: 16 }}>
-                                                {`${t("abpiSampleTypes")}: ${
-                                                    abpi.sampleTypes
-                                                }`}
-                                            </Typography>
-                                        )}
-                                    </>
-                                ) : (
+                                {details ?? (
                                     <>
                                         <Typography
                                             color={tokens.brand.secondary}
@@ -398,14 +384,16 @@ const ResultCard = ({ result, isCohortDiscoveryDisabled }: ResultCardProps) => {
                                             {t("dateLabel")}:{" "}
                                             {getDateRange(metadata)}
                                         </Typography>
-                                        <Typography>
-                                            <Button
-                                                onClick={handleClickQuickView}
-                                                purpose="secondary">
-                                                {t("showAll")}
-                                            </Button>
-                                        </Typography>
                                     </>
+                                )}
+                                {!hideQuickView && (
+                                    <Typography>
+                                        <Button
+                                            onClick={handleClickQuickView}
+                                            purpose="secondary">
+                                            {t("showAll")}
+                                        </Button>
+                                    </Typography>
                                 )}
                             </Box>
                         </section>

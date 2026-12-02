@@ -43,4 +43,33 @@ describe("DatasetStats", () => {
             "mapped-anchor-Documentation"
         );
     });
+
+    // TRASER fills a missing GWDM 2.3 populationSize with 0, and the
+    // Gateway's own "not reported" value is -1. Neither is a real size.
+    it.each([0, -1, undefined])(
+        "shows Not reported for a population size of %p",
+        populationSize => {
+            render(
+                <DatasetStats
+                    data={
+                        {
+                            metadata: {
+                                metadata: { summary: { populationSize } },
+                            },
+                        } as unknown as Partial<VersionItem>
+                    }
+                />
+            );
+
+            expect(screen.queryByText("People")).not.toBeInTheDocument();
+            expect(screen.getAllByText("Not reported")[0]).toBeInTheDocument();
+        }
+    );
+
+    it("shows a reported population size with its unit", () => {
+        render(<DatasetStats data={data} />);
+
+        expect(screen.getByText("1,200")).toBeInTheDocument();
+        expect(screen.getByText("People")).toBeInTheDocument();
+    });
 });

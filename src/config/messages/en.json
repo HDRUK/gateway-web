@@ -1281,6 +1281,10 @@
             "sort": "Sort",
             "download": "Download results",
             "downloadStarted": "Your download has started",
+            "card": {
+                "size": "Population size",
+                "sampleTypes": "BioSamples"
+            },
             "filterLabels": {
                 "abpiTherapeuticArea": "Therapeutic area",
                 "abpiSampleType": "Sample type",
@@ -1594,8 +1598,6 @@
                     "dataCustodian": "Data Custodian",
                     "dataCustodianTooltip": "The individual or organisation responsible for the safe custody, transport, storage of, and access to data",
                     "showAll": "Quick view",
-                    "abpiSize": "Population size",
-                    "abpiSampleTypes": "BioSamples",
                     "actions": "Actions",
                     "addToLibrary": "Add to library",
                     "removeFromLibrary": "Remove from library"

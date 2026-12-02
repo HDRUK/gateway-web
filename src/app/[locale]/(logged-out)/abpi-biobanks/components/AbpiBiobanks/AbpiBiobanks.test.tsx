@@ -1,6 +1,10 @@
 import mockRouter from "next-router-mock";
 import { MemoryRouterProvider } from "next-router-mock/MemoryRouterProvider";
-import { SearchAggregationData, SearchCategory } from "@/interfaces/Search";
+import {
+    SearchAggregationData,
+    SearchCategory,
+    SearchResultDataset,
+} from "@/interfaces/Search";
 import { fireEvent, render, screen, waitFor } from "@/utils/testUtils";
 import { generateSearchV2Response } from "@/mocks/data/search";
 import { postSearchV2Aggregation, SearchBody } from "@/mocks/handlers/search";
@@ -127,6 +131,44 @@ describe("AbpiBiobanks", () => {
         await waitFor(() =>
             expect(lastBody()).toMatchObject({ query: "oncology", page: 1 })
         );
+    });
+
+    it("lists entries with the survey's facts and no request actions or quick view", async () => {
+        const [hit] = generateSearchV2Response(SearchCategory.DATASETS).results
+            .HDRUK!.hits as SearchResultDataset[];
+        server.use(
+            postSearchV2Aggregation(
+                () =>
+                    generateSearchV2Response(SearchCategory.DATASETS, [
+                        {
+                            ...hit,
+                            metadata: {
+                                ...hit.metadata,
+                                additional: {
+                                    abpi: {
+                                        size: "~2,000 participants",
+                                        sampleTypes: "Saliva",
+                                    },
+                                },
+                            },
+                        },
+                    ]),
+                requests
+            )
+        );
+
+        renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByText("Population size: ~2,000 participants")
+        ).toBeInTheDocument();
+        expect(screen.getByText("BioSamples: Saliva")).toBeInTheDocument();
+        expect(
+            screen.queryByRole("button", { name: /^Actions/ })
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole("button", { name: "Quick view" })
+        ).not.toBeInTheDocument();
     });
 
     it("credits the survey", async () => {

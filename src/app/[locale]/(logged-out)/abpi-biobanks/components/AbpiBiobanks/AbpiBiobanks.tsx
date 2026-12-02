@@ -39,6 +39,7 @@ import {
     parseAbpiParams,
     withFilterToggled,
 } from "../../utils/abpiSearch";
+import AbpiCardDetails from "../AbpiCardDetails";
 
 const TRANSLATION_PATH = "pages.abpiBiobanks";
 
@@ -280,11 +281,21 @@ const AbpiBiobanks = () => {
                     )}
 
                     <List sx={{ p: 0, bgcolor: "white" }}>
+                        {/* An entry describes a cohort or biobank, not a
+                            dataset that can be requested: the survey's size
+                            and samples, no request actions or quick view. */}
                         {hits.map(hit => (
                             <ResultCard
                                 key={hit._id}
                                 result={hit}
                                 isCohortDiscoveryDisabled
+                                hideActions
+                                hideQuickView
+                                details={
+                                    <AbpiCardDetails
+                                        abpi={hit.metadata?.additional?.abpi}
+                                    />
+                                }
                             />
                         ))}
                     </List>
