@@ -17,7 +17,10 @@ import gwdm20 from "@/mocks/data/dataset/gwdm/schemas/GWDM-2.0.json";
 import gwdm21 from "@/mocks/data/dataset/gwdm/schemas/GWDM-2.1.json";
 import gwdm23 from "@/mocks/data/dataset/gwdm/schemas/GWDM-2.3.json";
 import { buildProductionSections } from "@/templates/metadata/view/production/productionLayout";
-import { listMetadataTemplates } from "@/templates/metadata/view/registry";
+import {
+    GatewayTemplateMeta,
+    listMetadataTemplates,
+} from "@/templates/metadata/view/registry";
 import DatasetPageShell from "./DatasetPageShell";
 
 jest.mock("next/navigation", () => ({
@@ -144,15 +147,19 @@ describe("DatasetPageShell", () => {
                 expect(library).toBeInTheDocument();
             }
             expect(screen.getAllByText(title).length).toBeGreaterThan(0);
-            expect(
-                screen.getByRole("link", {
-                    name: dataset.versions[0].metadata.metadata.summary
-                        .publisher?.name as unknown as string,
-                })
-            ).toHaveAttribute(
-                "href",
-                `/${RouteName.DATA_CUSTODIANS_ITEM}/${dataset.team.id}`
-            );
+            // The custodian link stays unless the template opts out of it.
+            const custodian = screen.queryByRole("link", {
+                name: dataset.versions[0].metadata.metadata.summary.publisher
+                    ?.name as unknown as string,
+            });
+            if ((template.meta as GatewayTemplateMeta).hideCustodian) {
+                expect(custodian).not.toBeInTheDocument();
+            } else {
+                expect(custodian).toHaveAttribute(
+                    "href",
+                    `/${RouteName.DATA_CUSTODIANS_ITEM}/${dataset.team.id}`
+                );
+            }
             // GWDM is the internal storage model, so its version is never
             // shown as a schema version - only the submitted schema's is.
             const versions = screen
@@ -412,6 +419,26 @@ describe("DatasetPageShell", () => {
         });
     });
 
+    it("names the data custodian unless the template hides it", () => {
+        const dataset = generatePrukGwdmDataset();
+        const { container } = render(
+            <DatasetPageShell
+                dataset={dataset}
+                schema={gwdm23 as JSONSchemaDocument}
+                template={templateFor("overrides/PRUK/default/index.mdx")}
+            />
+        );
+
+        expect(
+            container.querySelector(
+                `a[href="/data-custodian/${dataset.team?.id}"]`
+            )
+        ).not.toBeNull();
+        expect(screen.getAllByText(/^Data Custodian:/).length).toBeGreaterThan(
+            0
+        );
+    });
+
     describe("an ABPI survey entry", () => {
         const renderAbpi = () =>
             render(
@@ -436,6 +463,28 @@ describe("DatasetPageShell", () => {
             expect(
                 screen.getAllByText("North West England").length
             ).toBeGreaterThan(0);
+        });
+
+        // The team that publishes the entries is not advertised on them.
+        it("doesn't name the publishing team in the title or sources", () => {
+            const { container } = renderAbpi();
+
+            expect(
+                container.querySelector('a[href^="/data-custodian/"]')
+            ).toBeNull();
+            expect(screen.queryAllByText(/^Data Custodian:/)).toHaveLength(0);
+        });
+
+        it("leaves the publishing organisation out of the summary", () => {
+            const { container } = renderAbpi();
+
+            const summary = container.querySelector(
+                "#section-summary"
+            ) as HTMLElement;
+            expect(summary).not.toBeNull();
+            expect(
+                within(summary).queryByText(/^Organisation/)
+            ).not.toBeInTheDocument();
         });
 
         describe("key facts panel", () => {
@@ -512,7 +561,8 @@ describe("DatasetPageShell", () => {
 
             it("says when an answer was not provided", () => {
                 const dataset = generateAbpiGwdmDataset();
-                const metadata = dataset.versions[0].metadata.metadata as unknown as {
+                const metadata = dataset.versions[0].metadata
+                    .metadata as unknown as {
                     abpi: { consentAndAccess: Record<string, unknown> };
                 };
                 delete metadata.abpi.consentAndAccess.dataLinkage;

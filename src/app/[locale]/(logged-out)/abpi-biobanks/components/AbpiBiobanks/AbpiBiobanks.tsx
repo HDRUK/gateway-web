@@ -283,7 +283,8 @@ const AbpiBiobanks = () => {
                     <List sx={{ p: 0, bgcolor: "white" }}>
                         {/* An entry describes a cohort or biobank, not a
                             dataset that can be requested: the survey's size
-                            and samples, no request actions or quick view. */}
+                            and samples, no request actions or quick view.
+                            The team that hosts the entries isn't shown. */}
                         {hits.map(hit => (
                             <ResultCard
                                 key={hit._id}
@@ -291,6 +292,7 @@ const AbpiBiobanks = () => {
                                 isCohortDiscoveryDisabled
                                 hideActions
                                 hideQuickView
+                                hideCustodian
                                 details={
                                     <AbpiCardDetails
                                         abpi={hit.metadata?.additional?.abpi}

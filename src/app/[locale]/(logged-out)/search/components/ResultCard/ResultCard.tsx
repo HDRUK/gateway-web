@@ -35,6 +35,8 @@ interface ResultCardProps {
     hideActions?: boolean;
     /** Hides the Quick view button. */
     hideQuickView?: boolean;
+    /** Hides the data custodian (the owning team) and its link. */
+    hideCustodian?: boolean;
     /** Shown in place of the population size and date range. */
     details?: ReactNode;
 }
@@ -47,6 +49,7 @@ const ResultCard = ({
     isCohortDiscoveryDisabled,
     hideActions = false,
     hideQuickView = false,
+    hideCustodian = false,
     details,
 }: ResultCardProps) => {
     const t = useTranslations(TRANSLATION_PATH);
@@ -233,25 +236,27 @@ const ResultCard = ({
                                         {metadata.summary.shortTitle}
                                     </Link>
                                 </h3>
-                                <Link
-                                    href={linkHref}
-                                    sx={{ display: "inline-block" }}>
-                                    <Typography
-                                        aria-description="Data Custodian"
-                                        sx={{
-                                            textDecoration: "uppercase",
-                                            fontWeight: 400,
-                                            fontSize: 14,
-                                            color: "secondary",
-                                            mb: 1.5,
-                                            mr: {
-                                                sm: 0,
-                                                md: 1,
-                                            },
-                                        }}>
-                                        {team.name}
-                                    </Typography>
-                                </Link>
+                                {!hideCustodian && (
+                                    <Link
+                                        href={linkHref}
+                                        sx={{ display: "inline-block" }}>
+                                        <Typography
+                                            aria-description="Data Custodian"
+                                            sx={{
+                                                textDecoration: "uppercase",
+                                                fontWeight: 400,
+                                                fontSize: 14,
+                                                color: "secondary",
+                                                mb: 1.5,
+                                                mr: {
+                                                    sm: 0,
+                                                    md: 1,
+                                                },
+                                            }}>
+                                            {team.name}
+                                        </Typography>
+                                    </Link>
+                                )}
                                 <PartnerProvenance partnerName={partnerName} />
                             </div>
                             <div

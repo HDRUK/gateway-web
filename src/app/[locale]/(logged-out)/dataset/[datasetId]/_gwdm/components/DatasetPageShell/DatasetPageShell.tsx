@@ -32,6 +32,7 @@ import {
 import { makeBaseComponents } from "@/templates/metadata/view/baseComponents";
 import { buildProductionSections } from "@/templates/metadata/view/production/productionLayout";
 import {
+    GatewayTemplateMeta,
     GeneratedTemplate,
     getMetadataTemplate,
 } from "@/templates/metadata/view/registry";
@@ -60,7 +61,9 @@ export interface DatasetPageShellProps {
  * back link, actions, title and custodian, stats, mind map, sources, linkages,
  * publications and the JSON-LD script - lives here, so it is identical for
  * every partner and GWDM version and no template can remove it. A template
- * only arranges the metadata content in the "content" area.
+ * only arranges the metadata content in the "content" area. The one
+ * exception is the custodian: a template's `meta.hideCustodian` leaves the
+ * owning team out of the title and sources (see GatewayTemplateMeta).
  *
  * A clinical trial case study is not a requestable dataset, so it drops the
  * dataset-only chrome: the action bar (access requests, enquiries, library,
@@ -109,6 +112,12 @@ const DatasetPageShell = ({
     // A production-layout template renders the existing page's own sections,
     // nav and anchors, so it needs no schema and no scroll-target remapping.
     const isProductionLayout = resolved.meta.layout === "production";
+
+    // A template can keep the owning team off the page, for records a team
+    // hosts but doesn't own.
+    const custodianName = (resolved.meta as GatewayTemplateMeta).hideCustodian
+        ? undefined
+        : facts.custodianName;
     const productionSections = isProductionLayout
         ? buildProductionSections(data)
         : [];
@@ -208,7 +217,7 @@ const DatasetPageShell = ({
                 <Typography variant="articleLead" component="h2">
                     {facts.title}
                 </Typography>
-                {facts.custodianName && dataset.team?.id && (
+                {custodianName && dataset.team?.id && (
                     <>
                         <Typography variant="articleLead" component="span">
                             -
@@ -216,7 +225,7 @@ const DatasetPageShell = ({
                         <Link
                             variant="articleLead"
                             href={`/${RouteName.DATA_CUSTODIANS_ITEM}/${dataset.team.id}`}>
-                            {facts.custodianName}
+                            {custodianName}
                         </Link>
                     </>
                 )}
@@ -275,7 +284,7 @@ const DatasetPageShell = ({
                 <GwdmSources
                     datasetTypes={facts.datasetTypes}
                     datasetSubTypes={facts.datasetSubTypes}
-                    custodianName={facts.custodianName}
+                    custodianName={custodianName}
                     collectionSituations={facts.collectionSituations}
                 />
             </Box>

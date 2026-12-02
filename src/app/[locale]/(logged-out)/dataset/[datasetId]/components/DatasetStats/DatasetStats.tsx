@@ -33,17 +33,12 @@ const DatasetStats = ({ data, scrollTargets }: DatasetStatsProps) => {
         scrollTargets?.[target] ?? target;
 
     const spatialCoverage = get(data, "metadata.metadata.coverage.spatial");
-    // Only a positive size is reported: the Gateway stores -1 for "not
-    // reported", and TRASER fills a missing GWDM 2.3 size with 0. Matches
-    // getPopulationSize on the search cards.
-    const populationSize = get(
-        data,
-        "metadata.metadata.summary.populationSize"
+    const populationStat = formatTextDelimiter(
+        get(
+            data,
+            "metadata.metadata.summary.populationSize"
+        ) as unknown as string
     );
-    const populationStat =
-        Number(populationSize) > 0
-            ? String(formatTextDelimiter(populationSize as unknown as string))
-            : "";
     const yearsStat = formatYearStat(
         get(data, "metadata.metadata.provenance.temporal.startDate"),
         get(data, "metadata.metadata.provenance.temporal.endDate")
@@ -67,12 +62,16 @@ const DatasetStats = ({ data, scrollTargets }: DatasetStatsProps) => {
         {
             title: t("populationTitle"),
             noStatText: t("notReported"),
-            stat: populationStat,
+            stat: populationStat !== "-1" ? populationStat : "",
             unit: t("populationUnit"),
             iconSrc: "/images/dataset/bar-chart.svg",
             largeStatText: true,
             targetScroll: resolveScrollTarget("anchor-Documentation"),
-            enableScroll: !!populationStat,
+            enableScroll: populationStat
+                ? populationStat.toString() === "-1"
+                    ? false
+                    : !!populationStat
+                : false,
         },
         {
             title: t("yearTitle"),

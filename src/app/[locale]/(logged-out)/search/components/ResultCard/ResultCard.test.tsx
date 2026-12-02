@@ -326,6 +326,17 @@ describe("ResultCard", () => {
             ).toBeInTheDocument();
         });
 
+        it("hides the data custodian", () => {
+            const { container } = renderCard({ hideCustodian: true });
+
+            expect(
+                screen.queryByText("Example Custodian Ltd")
+            ).not.toBeInTheDocument();
+            expect(
+                container.querySelector('a[href^="/data-custodian/"]')
+            ).toBeNull();
+        });
+
         it("replaces the population and date range with the given details", () => {
             renderCard({ details: <span>Example details</span> });
 

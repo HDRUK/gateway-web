@@ -157,7 +157,7 @@ describe("AbpiBiobanks", () => {
             )
         );
 
-        renderPage("/abpi-biobanks");
+        const { container } = renderPage("/abpi-biobanks");
 
         expect(
             await screen.findByText("Population size: ~2,000 participants")
@@ -169,6 +169,10 @@ describe("AbpiBiobanks", () => {
         expect(
             screen.queryByRole("button", { name: "Quick view" })
         ).not.toBeInTheDocument();
+        // The team that hosts the entries isn't advertised on them.
+        expect(
+            container.querySelector('a[href^="/data-custodian/"]')
+        ).toBeNull();
     });
 
     it("credits the survey", async () => {
