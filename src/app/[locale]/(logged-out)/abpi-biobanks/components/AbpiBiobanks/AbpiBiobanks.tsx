@@ -31,6 +31,7 @@ import { DownloadIcon } from "@/consts/icons";
 import { HDRUK_SOURCE_VALUE } from "@/consts/search";
 import { downloadFile } from "@/utils/download";
 import ResultCard from "../../../search/components/ResultCard";
+import { abpiCardFacts } from "../../utils/abpiCardFacts";
 import {
     ABPI_FILTERS,
     ABPI_PER_PAGE,
@@ -300,29 +301,26 @@ const AbpiBiobanks = () => {
                             The team that hosts the entries isn't shown; the
                             Gateway dataset an entry is also on is, beside
                             its title. */}
-                        {hits.map(hit => (
-                            <ResultCard
-                                key={hit._id}
-                                result={hit}
-                                isCohortDiscoveryDisabled
-                                hideActions
-                                hideQuickView
-                                hideCustodian
-                                titleAside={
-                                    <AbpiAlsoOnGateway
-                                        links={
-                                            hit.metadata?.additional?.abpi
-                                                ?.alsoOnGateway ?? []
-                                        }
-                                    />
-                                }
-                                details={
-                                    <AbpiCardDetails
-                                        abpi={hit.metadata?.additional?.abpi}
-                                    />
-                                }
-                            />
-                        ))}
+                        {hits.map(hit => {
+                            const facts = abpiCardFacts(hit);
+
+                            return (
+                                <ResultCard
+                                    key={hit._id}
+                                    result={hit}
+                                    isCohortDiscoveryDisabled
+                                    hideActions
+                                    hideQuickView
+                                    hideCustodian
+                                    titleAside={
+                                        <AbpiAlsoOnGateway
+                                            links={facts?.alsoOnGateway ?? []}
+                                        />
+                                    }
+                                    details={<AbpiCardDetails abpi={facts} />}
+                                />
+                            );
+                        })}
                     </List>
 
                     {total > ABPI_PER_PAGE && (

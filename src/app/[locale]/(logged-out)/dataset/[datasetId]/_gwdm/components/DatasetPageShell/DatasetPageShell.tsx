@@ -153,7 +153,7 @@ const DatasetPageShell = ({
         data,
         schema: schema ?? {},
         duoCodeDetails,
-        abpiCategories: dataset.abpi_categories ?? null,
+        partnerExtras: dataset.partner_extras ?? null,
     });
 
     return (

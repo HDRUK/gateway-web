@@ -361,7 +361,12 @@ describe("ResultCard", () => {
         it("renders a record carrying partner extras like any other without overrides", () => {
             renderCard(
                 {},
-                { abpi: { size: "~1,000 participants", sampleTypes: "Serum" } }
+                {
+                    partner: {
+                        context: "EXAMPLE",
+                        facts: { size: "~1,000 participants" },
+                    },
+                }
             );
 
             expect(

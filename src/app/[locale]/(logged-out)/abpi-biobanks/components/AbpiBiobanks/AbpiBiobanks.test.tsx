@@ -145,15 +145,18 @@ describe("AbpiBiobanks", () => {
                             metadata: {
                                 ...hit.metadata,
                                 additional: {
-                                    abpi: {
-                                        size: "~2,000 participants",
-                                        sampleTypes: "Saliva",
-                                        alsoOnGateway: [
-                                            {
-                                                id: 23,
-                                                title: "Example Linked Dataset",
-                                            },
-                                        ],
+                                    partner: {
+                                        context: "ABPI",
+                                        facts: {
+                                            size: "~2,000 participants",
+                                            sampleTypes: "Saliva",
+                                            alsoOnGateway: [
+                                                {
+                                                    id: 23,
+                                                    title: "Example Linked Dataset",
+                                                },
+                                            ],
+                                        },
                                     },
                                 },
                             },
