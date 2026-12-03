@@ -29,9 +29,14 @@ const TRANSLATION_PATH = "pages.dataset.components.ActionBar";
 
 interface ActionBarProps {
     dataset: Dataset;
+    /**
+     * Only "Add to library": for records with nothing to request or
+     * download, such as an ABPI survey entry.
+     */
+    libraryOnly?: boolean;
 }
 
-const ActionBar = ({ dataset }: ActionBarProps) => {
+const ActionBar = ({ dataset, libraryOnly = false }: ActionBarProps) => {
     const [isDownloading, setIsDownloading] = useState(false);
     const { id: datasetId, name } = dataset;
     const path = usePathname();
@@ -211,6 +216,21 @@ const ActionBar = ({ dataset }: ActionBarProps) => {
         setAnchorElement(event.currentTarget);
     };
 
+    const libraryButton = (
+        <Button
+            onClick={toggleLibrary}
+            purpose="tertiary"
+            startIcon={isInLibrary ? <Bookmark /> : <BookmarkBorder />}>
+            {isInLibrary ? t("removeFromLibrary") : t("addToLibrary")}
+        </Button>
+    );
+
+    if (libraryOnly) {
+        return (
+            <Box sx={{ display: "grid", gap: 1, p: 0 }}>{libraryButton}</Box>
+        );
+    }
+
     return (
         <Box
             sx={{
@@ -249,12 +269,7 @@ const ActionBar = ({ dataset }: ActionBarProps) => {
                 />
                 {t("feasibilityEnquiryButtonText")}
             </Button>
-            <Button
-                onClick={toggleLibrary}
-                purpose="tertiary"
-                startIcon={isInLibrary ? <Bookmark /> : <BookmarkBorder />}>
-                {isInLibrary ? t("removeFromLibrary") : t("addToLibrary")}
-            </Button>
+            {libraryButton}
             <Button
                 aria-label={t("downloadMetadata")}
                 purpose="tertiary"

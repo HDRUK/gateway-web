@@ -1,11 +1,12 @@
 import { Fragment, useState } from "react";
+import { Button } from "@hdruk/ui";
 import { tokens } from "@hdruk/ui/theme";
 import { Box, Divider } from "@mui/material";
-import { Button } from "@hdruk/ui";
 import Link from "@/components/Link";
 import MenuDropdown from "@/components/MenuDropdown";
-import navItems from "@/config/nav";
+import { getNavItems } from "@/config/nav";
 import { ExpandMoreIcon } from "@/consts/icons";
+import { useFeatures } from "@/providers/FeatureProvider";
 
 function DesktopNav() {
     const [anchorElement, setAnchorElement] = useState<null | HTMLElement>(
@@ -22,6 +23,9 @@ function DesktopNav() {
         setMenuItems(subItems);
         setAnchorElement(event);
     };
+
+    const { isAbpiBiobanksEnabled } = useFeatures();
+    const navItems = getNavItems({ showAbpiBiobanks: isAbpiBiobanksEnabled });
 
     return (
         <Box
@@ -51,18 +55,20 @@ function DesktopNav() {
                             disableRipple
                             key={item.label}
                             sx={{
-                                color: tokens.text.primaryWhite,
+                                color: tokens.text.primaryInverse,
                                 "&:focus&.Mui-focusVisible": {
-                                    outlineColor: `${tokens.background.white} !important`,
+                                    outlineColor: `${tokens.background.default} !important`,
                                     borderRadius: 0,
                                     textDecoration: "underline",
                                     svg: {
-                                        color: tokens.text.primaryWhite,
+                                        color: tokens.text.primaryInverse,
                                     },
                                 },
                             }}
                             endIcon={
-                                <ExpandMoreIcon sx={{ color: tokens.text.primaryWhite }} />
+                                <ExpandMoreIcon
+                                    sx={{ color: tokens.text.primaryInverse }}
+                                />
                             }
                             onClick={(event: React.MouseEvent<HTMLElement>) =>
                                 handleOpenNav(
@@ -78,7 +84,7 @@ function DesktopNav() {
                         sx={{
                             color: "white",
                             "&:focus&.Mui-focusVisible": {
-                                outlineColor: tokens.background.white,
+                                outlineColor: tokens.background.default,
                                 outlineOffset: "3px",
                                 borderRadius: 0,
                                 textDecoration: "underline",

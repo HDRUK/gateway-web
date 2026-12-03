@@ -15,8 +15,9 @@ import AccountNav from "@/modules/AccountNav";
 import DesktopNav from "@/modules/DesktopNav";
 import { useIsHomePage } from "@/hooks/useIsHomePage";
 import { StaticImages } from "@/config/images";
-import navItems from "@/config/nav";
+import { getNavItems } from "@/config/nav";
 import { MenuIcon } from "@/consts/icons";
+import { useFeatures } from "@/providers/FeatureProvider";
 
 function Header() {
     const isHome = useIsHomePage();
@@ -29,6 +30,9 @@ function Header() {
 
     const [anchorElement, setAnchorElement] =
         React.useState<null | HTMLElement>(null);
+
+    const { isAbpiBiobanksEnabled } = useFeatures();
+    const navItems = getNavItems({ showAbpiBiobanks: isAbpiBiobanksEnabled });
 
     const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorElement(event.currentTarget);
@@ -51,7 +55,7 @@ function Header() {
                             mr: 1,
                             "&:focus&.Mui-focusVisible": {
                                 borderRadius: 0,
-                                outline: `2px solid ${tokens.background.white}`,
+                                outline: `2px solid ${tokens.background.default}`,
                                 outlineOffset: "3px",
                             },
                         }}>
@@ -90,13 +94,13 @@ function Header() {
                                 onClick={handleOpenNavMenu}
                                 color="inherit"
                                 sx={{
-                                    color: tokens.text.primaryWhite,
+                                    color: tokens.text.primaryInverse,
                                     "&:hover, &:focus-visible": {
                                         color: "primary.main",
                                     },
                                     "&:focus&.Mui-focusVisible": {
                                         borderRadius: 0,
-                                        outline: `2px solid ${tokens.background.white}`,
+                                        outline: `2px solid ${tokens.background.default}`,
                                         outlineOffset: "3px",
                                     },
                                 }}>

@@ -1,0 +1,139 @@
+import mockRouter from "next-router-mock";
+import { MemoryRouterProvider } from "next-router-mock/MemoryRouterProvider";
+import { SearchAggregationData, SearchCategory } from "@/interfaces/Search";
+import { fireEvent, render, screen, waitFor } from "@/utils/testUtils";
+import { generateSearchV2Response } from "@/mocks/data/search";
+import { postSearchV2Aggregation, SearchBody } from "@/mocks/handlers/search";
+import { server } from "@/mocks/server";
+import AbpiBiobanks from "./AbpiBiobanks";
+
+jest.mock("@/providers/FeatureProvider", () => ({
+    useFeatures: () => ({}),
+}));
+jest.mock("@/hooks/useCohortStatus", () => ({
+    useCohortStatus: () => ({ requestStatus: null, hasAccess: false }),
+}));
+
+let requests: SearchBody[];
+const lastBody = () => requests[requests.length - 1];
+
+const withAggregations = (): SearchAggregationData => {
+    const response = generateSearchV2Response(SearchCategory.DATASETS);
+    const hdruk = response.results.HDRUK!;
+
+    return {
+        ...response,
+        results: {
+            HDRUK: {
+                ...hdruk,
+                total: 144,
+                aggregations: {
+                    abpiTherapeuticArea: {
+                        buckets: [
+                            { key: "Oncology", doc_count: 52 },
+                            { key: "Neurology", doc_count: 29 },
+                        ],
+                    },
+                    abpiIndustryAccess: {
+                        buckets: [
+                            { key: "Yes", doc_count: 60 },
+                            { key: "Uncertain", doc_count: 30 },
+                        ],
+                    },
+                } as unknown as typeof hdruk.aggregations,
+            },
+        },
+    };
+};
+
+const renderPage = (url: string) => {
+    mockRouter.setCurrentUrl(url);
+    return render(
+        <MemoryRouterProvider>
+            <AbpiBiobanks />
+        </MemoryRouterProvider>
+    );
+};
+
+describe("AbpiBiobanks", () => {
+    beforeEach(() => {
+        requests = [];
+        server.use(postSearchV2Aggregation(withAggregations, requests));
+        window.scrollTo = jest.fn();
+    });
+
+    it("requests the ABPI-scoped search described by the url", async () => {
+        renderPage(
+            "/abpi-biobanks?query=diabetes&page=2&abpiIndustryAccess=Yes"
+        );
+
+        await waitFor(() => expect(requests).toHaveLength(1));
+        expect(requests[0]).toMatchObject({
+            type: "datasets",
+            query: "diabetes",
+            page: 2,
+            view_type: "mini",
+            filters: {
+                dataset: {
+                    abpiIndustryAccess: ["Yes"],
+                    partnerContext: ["ABPI"],
+                },
+            },
+        });
+    });
+
+    it("shows the fixed-value filters with their counts", async () => {
+        renderPage("/abpi-biobanks");
+
+        // The result count is an ICU plural, which the next-intl Jest mock
+        // doesn't format; it is checked on the dev server instead.
+        expect(await screen.findByText("Therapeutic area")).toBeInTheDocument();
+        expect(
+            screen.getByRole("checkbox", { name: "Oncology (52)" })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole("checkbox", { name: "Uncertain (30)" })
+        ).toBeInTheDocument();
+        expect(screen.getByText("Commercial eligibility")).toBeInTheDocument();
+    });
+
+    it("filters when a checkbox is ticked", async () => {
+        renderPage("/abpi-biobanks");
+
+        fireEvent.click(
+            await screen.findByRole("checkbox", { name: "Neurology (29)" })
+        );
+
+        await waitFor(() =>
+            expect(lastBody()).toMatchObject({
+                filters: {
+                    dataset: {
+                        abpiTherapeuticArea: ["Neurology"],
+                        partnerContext: ["ABPI"],
+                    },
+                },
+            })
+        );
+    });
+
+    it("searches for the submitted query from the first page", async () => {
+        renderPage("/abpi-biobanks?page=3");
+
+        fireEvent.change(await screen.findByRole("searchbox"), {
+            target: { value: "oncology" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+        await waitFor(() =>
+            expect(lastBody()).toMatchObject({ query: "oncology", page: 1 })
+        );
+    });
+
+    it("credits the survey", async () => {
+        renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByText(/RAND Europe/, { exact: false })
+        ).toBeInTheDocument();
+    });
+});

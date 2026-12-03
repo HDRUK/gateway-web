@@ -1,5 +1,7 @@
+import { cloneDeep } from "lodash";
 import { Dataset } from "@/interfaces/Dataset";
 import { generatePageDataSetV1 } from "../v1";
+import abpiCohortBiobank from "./abpiCohortBiobank.json";
 import {
     crocodGwdm23Metadata,
     crukGwdm21Metadata,
@@ -81,3 +83,33 @@ export const generateCrocodGwdmDataset = (): Dataset =>
         metadata: crocodGwdm23Metadata,
         sourceSchema: { model: "CROCOD", version: "1.0.0" },
     });
+
+/**
+ * A fictional ABPI survey entry: `required.recordType` "cohortBiobank", with
+ * an `abpi` block and `missingValues`. Same record as the schemata example.
+ */
+export const abpiGwdm23Metadata = abpiCohortBiobank as unknown as Record<
+    string,
+    unknown
+>;
+
+export const generateAbpiGwdmDataset = (): Dataset => ({
+    ...generateGwdmDataset({
+        partner: "ABPI",
+        gwdmVersion: "2.3",
+        // A copy, so a test can change it without touching the others.
+        metadata: cloneDeep(abpiGwdm23Metadata),
+        sourceSchema: { model: "ABPI", version: "1.0.0" },
+    }),
+    // As the API sorts the fixture's answers (config/abpi_facets.php).
+    abpi_categories: {
+        therapeuticArea: ["Cardiovascular", "Metabolic & diabetes"],
+        sampleType: ["Blood", "DNA / RNA"],
+        dataHeld: [
+            "Questionnaires & lifestyle",
+            "Physical measurements",
+            "Biomarkers & lab tests",
+        ],
+        nation: ["England"],
+    },
+});

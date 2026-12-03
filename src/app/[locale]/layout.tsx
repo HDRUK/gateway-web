@@ -1,4 +1,5 @@
 import { ReactNode, Suspense } from "react";
+import "@material-symbols/font-300/rounded.css";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
@@ -78,6 +79,8 @@ export default async function RootLayout(props: {
         isSafePeopleRegistrySSOEnabled:
             rawFeatures.SafePeopleRegistrySSOEnabled ?? false,
         isLoginDisabled: rawFeatures.LoginDisabled ?? false,
+        // ABPI BioBanks menu entry; the same flag gates the page and tile.
+        isAbpiBiobanksEnabled: rawFeatures.RenderSchemaABPI ?? false,
         // Per-provider sign-in switches default to *enabled* when the flag is
         // missing, unlike the release gates above: if the features fetch comes
         // back short, leaving a provider up is a far smaller failure than

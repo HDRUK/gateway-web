@@ -43,6 +43,8 @@ export interface GwdmPageFacts {
      * shown as a dataset rather than as an empty case study.
      */
     isCaseStudy: boolean;
+    /** An ABPI survey entry (`cohortBiobank` with `abpi`). */
+    isCohortBiobank: boolean;
     /**
      * The dataset version reshaped onto the HDRUK paths that the production
      * chrome components (DatasetStats, DatasetMindMap, ActionBar) still read.
@@ -175,6 +177,11 @@ export const buildGwdmPageFacts = (dataset: Dataset): GwdmPageFacts => {
         isCaseStudy:
             readString(metadata, "required.recordType") === "caseStudy" &&
             !isEmpty(metadata.crocod),
+        // An ABPI survey entry describes a cohort or biobank: nothing to
+        // request, stats or mind map, but it can be saved to a library.
+        isCohortBiobank:
+            readString(metadata, "required.recordType") === "cohortBiobank" &&
+            !isEmpty(metadata.abpi),
         legacyVersion: buildLegacyVersion(version, metadata, custodianName),
     };
 };
