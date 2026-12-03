@@ -1,3 +1,4 @@
+import { ComponentProps } from "react";
 import { formatDate } from "@/utils/date";
 import { render, screen } from "@/utils/testUtils";
 import {
@@ -258,31 +259,23 @@ describe("ResultCard", () => {
         expect(container.querySelector("li")).toBeNull();
     });
 
-    describe("ABPI survey records", () => {
-        const renderAbpiCard = () => {
+    describe("overrides", () => {
+        const renderCard = (
+            overrides: Partial<ComponentProps<typeof ResultCard>> = {},
+            additional?: Record<string, unknown>
+        ) => {
             const mockResult = generateDatasetMetadataMiniV1();
 
             return render(
                 <ResultCard
                     result={{
                         highlight: mockHighlight,
-                        metadata: {
-                            ...mockResult,
-                            additional: {
-                                abpi: {
-                                    size: "~12,000 participants",
-                                    sampleTypes: "Serum; plasma",
-                                },
-                            },
-                        },
+                        metadata: { ...mockResult, additional },
                         _id: "1",
-                        partner_context: "ABPI",
-                        partner_name:
-                            "Association of the British Pharmaceutical Industry",
                         team: {
                             id: 42,
                             member_of: "",
-                            name: "ABPI",
+                            name: "Example Custodian Ltd",
                             is_question_bank: false,
                             has_published_dar_template: false,
                             is_dar: false,
@@ -292,34 +285,86 @@ describe("ResultCard", () => {
                         },
                     }}
                     isCohortDiscoveryDisabled={false}
+                    {...overrides}
                 />
             );
         };
 
-        it("shows the survey's size and sample types instead of population and dates", () => {
-            renderAbpiCard();
+        it("shows Actions and Quick view by default", () => {
+            renderCard();
 
             expect(
-                screen.getByText("Population size: ~12,000 participants")
+                screen.getByRole("button", { name: /^Actions/ })
             ).toBeInTheDocument();
             expect(
-                screen.getByText("BioSamples: Serum; plasma")
+                screen.getByRole("button", { name: "Quick view" })
             ).toBeInTheDocument();
-            expect(screen.queryByText(/Date range/)).not.toBeInTheDocument();
         });
 
-        it("hides Quick view and Actions but keeps Add to library", () => {
-            renderAbpiCard();
+        it("hides Actions but keeps Add to library", () => {
+            renderCard({ hideActions: true });
 
-            expect(
-                screen.queryByRole("button", { name: "Quick view" })
-            ).not.toBeInTheDocument();
             expect(
                 screen.queryByRole("button", { name: /^Actions/ })
             ).not.toBeInTheDocument();
             expect(
                 screen.getByRole("button", { name: /Add to library/ })
             ).toBeInTheDocument();
+            expect(
+                screen.getByRole("button", { name: "Quick view" })
+            ).toBeInTheDocument();
+        });
+
+        it("hides Quick view", () => {
+            renderCard({ hideQuickView: true });
+
+            expect(
+                screen.queryByRole("button", { name: "Quick view" })
+            ).not.toBeInTheDocument();
+            expect(
+                screen.getByRole("button", { name: /^Actions/ })
+            ).toBeInTheDocument();
+        });
+
+        it("hides the data custodian", () => {
+            const { container } = renderCard({ hideCustodian: true });
+
+            expect(
+                screen.queryByText("Example Custodian Ltd")
+            ).not.toBeInTheDocument();
+            expect(
+                container.querySelector('a[href^="/data-custodian/"]')
+            ).toBeNull();
+        });
+
+        it("replaces the population and date range with the given details", () => {
+            renderCard({ details: <span>Example details</span> });
+
+            expect(screen.getByText("Example details")).toBeInTheDocument();
+            expect(
+                screen.queryByText(/Dataset population size/)
+            ).not.toBeInTheDocument();
+            expect(screen.queryByText(/Date range/)).not.toBeInTheDocument();
+        });
+
+        // The card no longer recognises partners from the record's data:
+        // only its props change it.
+        it("renders a record carrying partner extras like any other without overrides", () => {
+            renderCard(
+                {},
+                { abpi: { size: "~1,000 participants", sampleTypes: "Serum" } }
+            );
+
+            expect(
+                screen.getByRole("button", { name: /^Actions/ })
+            ).toBeInTheDocument();
+            expect(
+                screen.getByRole("button", { name: "Quick view" })
+            ).toBeInTheDocument();
+            expect(screen.getByText(/Date range/)).toBeInTheDocument();
+            expect(
+                screen.queryByText(/~1,000 participants/)
+            ).not.toBeInTheDocument();
         });
     });
 });

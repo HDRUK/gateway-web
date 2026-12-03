@@ -18,6 +18,8 @@ export const meta = {
   description:
     "ABPI cohort or biobank - key facts, summary, the survey's answers and what it left out.",
   sections: ["summary", "abpi", "linkage", "missingValues"],
+  // The team that hosts the entries isn't advertised on them.
+  hideCustodian: true,
 };
 
 <AbpiFacts
@@ -33,8 +35,9 @@ export const meta = {
   ]}
 />
 
-{/* The survey gives size as text (in the facts strip), not a count. */}
-<DatasetSection name="summary" exclude={["populationSize"]} />
+{/* The survey gives size as text (in the facts strip), not a count. The
+    publisher is the team that hosts the entries, which isn't advertised. */}
+<DatasetSection name="summary" exclude={["populationSize", "publisher"]} />
 
 <DatasetSection name="abpi" />
 
