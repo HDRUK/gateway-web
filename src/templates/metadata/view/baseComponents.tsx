@@ -5,7 +5,6 @@ import {
     MarkdownProps,
     MetadataViewContext as PackageContext,
 } from "@hdruk/gwdm-view";
-import { AbpiCategories } from "@/interfaces/Dataset";
 import { MarkDownSanitizedWithHtml } from "@/components/MarkDownSanitizedWithHTML";
 import { escapeMarkdownUnderscores } from "@/utils/dataset";
 import { DuoCodeDetails } from "@/app/[locale]/(logged-out)/dataset/[datasetId]/_gwdm/lib/duoCodeDetails";
@@ -16,8 +15,11 @@ import ProductionSections from "./production/ProductionSections";
 export interface MetadataViewContext extends PackageContext {
     /** DUO code labels from the HDRUK schema; codes show as-is without. */
     duoCodeDetails?: Record<string, DuoCodeDetails>;
-    /** An ABPI entry's answers in the ABPI BioBanks filter categories. */
-    abpiCategories?: AbpiCategories | null;
+    /**
+     * What the dataset's partner extension adds for its page (the API's
+     * `partner_extras`), shaped by the partner and read by its template.
+     */
+    partnerExtras?: Record<string, unknown> | null;
 }
 
 /**

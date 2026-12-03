@@ -139,7 +139,7 @@ const navItems = [
  * RenderSchemaABPI flag is on (the survey is embargoed until 2027-01-11).
  */
 export const ABPI_BIOBANKS_NAV_ITEM = {
-    label: "ABPI BioBanks Review",
+    label: "ABPI cohorts and biobanks directory",
     href: "/abpi-biobanks",
 };
 

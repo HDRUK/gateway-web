@@ -1266,14 +1266,14 @@
         },
         "abpiBiobanks": {
             "breadcrumbHome": "Home",
-            "title": "ABPI BioBanks Review",
+            "title": "ABPI cohorts and biobanks directory",
             "intro": "UK cohorts and biobanks from the ABPI Biobanks Survey 2026. Survey data provided by ABPI.",
             "credit": "Survey carried out by RAND Europe for ABPI.",
             "alsoOnGateway": "These records also appear in Datasets & BioSamples.",
             "searchPlaceholder": "Enter your search term",
             "searchHint": "Search, for example, by biobank name, therapeutic area, sample type or lead organisation",
             "search": "Search",
-            "searchLabel": "Search ABPI BioBanks Review",
+            "searchLabel": "Search ABPI cohorts and biobanks directory",
             "results": "{count, plural, one {# result} other {# results}}",
             "noResults": "No cohorts or biobanks match your search.",
             "filters": "Filters",
@@ -1283,7 +1283,8 @@
             "downloadStarted": "Your download has started",
             "card": {
                 "size": "Population size",
-                "sampleTypes": "BioSamples"
+                "sampleTypes": "BioSamples",
+                "alsoOnGateway": "Also on the Gateway"
             },
             "filterLabels": {
                 "abpiTherapeuticArea": "Therapeutic area",
@@ -1336,8 +1337,8 @@
                 "text": "The Disease Atlas is under development and is testing systematic approaches to understanding diseases across the NHS."
             },
             "abpiBiobanks": {
-                "label": "ABPI BioBanks Review",
-                "title": "ABPI BioBanks Review",
+                "label": "ABPI cohorts and biobanks directory",
+                "title": "ABPI cohorts and biobanks directory",
                 "text": "Explore UK cohorts and biobanks from the ABPI Biobanks Survey 2026, and how industry researchers can access them."
             },
             "dataCustodianNetworks": {

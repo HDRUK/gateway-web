@@ -1,9 +1,7 @@
 import { tokens } from "@hdruk/ui/theme";
 import { useTranslations } from "next-intl";
-import { Metadata } from "@/interfaces/Dataset";
 import Typography from "@/components/Typography";
-
-type AbpiCardFacts = NonNullable<NonNullable<Metadata["additional"]>["abpi"]>;
+import { AbpiCardFacts } from "../../utils/abpiCardFacts";
 
 interface AbpiCardDetailsProps {
     abpi?: AbpiCardFacts | null;

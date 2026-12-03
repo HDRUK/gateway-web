@@ -337,6 +337,15 @@ describe("ResultCard", () => {
             ).toBeNull();
         });
 
+        it("shows the given content beside the title", () => {
+            renderCard({ titleAside: <span>Example aside</span> });
+
+            const title = screen.getByRole("heading", { level: 3 });
+            expect(title.parentElement).toContainElement(
+                screen.getByText("Example aside")
+            );
+        });
+
         it("replaces the population and date range with the given details", () => {
             renderCard({ details: <span>Example details</span> });
 
@@ -352,7 +361,12 @@ describe("ResultCard", () => {
         it("renders a record carrying partner extras like any other without overrides", () => {
             renderCard(
                 {},
-                { abpi: { size: "~1,000 participants", sampleTypes: "Serum" } }
+                {
+                    partner: {
+                        context: "EXAMPLE",
+                        facts: { size: "~1,000 participants" },
+                    },
+                }
             );
 
             expect(

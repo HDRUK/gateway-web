@@ -27,17 +27,17 @@ describe("DesktopNav", () => {
 
     // ABPI survey data is embargoed until 2027-01-11; the link follows the
     // RenderSchemaABPI flag, like the homepage tile and the page itself.
-    it("hides ABPI BioBanks Review from the Search menu while its flag is off", async () => {
+    it("hides ABPI cohorts and biobanks directory from the Search menu while its flag is off", async () => {
         render(<DesktopNav />);
         fireEvent.click(screen.getByText("Search"));
 
         expect(
             await screen.findByText("Datasets & BioSamples")
         ).toBeInTheDocument();
-        expect(screen.queryByText("ABPI BioBanks Review")).not.toBeInTheDocument();
+        expect(screen.queryByText("ABPI cohorts and biobanks directory")).not.toBeInTheDocument();
     });
 
-    it("links ABPI BioBanks Review from the Search menu when its flag is on", async () => {
+    it("links ABPI cohorts and biobanks directory from the Search menu when its flag is on", async () => {
         render(
             <FeatureProvider feature={{ isAbpiBiobanksEnabled: true }}>
                 <DesktopNav />
@@ -46,7 +46,7 @@ describe("DesktopNav", () => {
         fireEvent.click(screen.getByText("Search"));
 
         expect(
-            await screen.findByRole("menuitem", { name: "ABPI BioBanks Review" })
+            await screen.findByRole("menuitem", { name: "ABPI cohorts and biobanks directory" })
         ).toHaveAttribute("href", "/abpi-biobanks");
     });
 });

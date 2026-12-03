@@ -30,6 +30,20 @@ import {
 import { makeGatewayComponents } from "../../../gateway/gatewayComponents";
 import { GATEWAY_SECTIONS } from "../../../gateway/gatewaySections";
 
+/**
+ * What the API's ABPI extension adds for the dataset page (its
+ * `partner_extras`): the entry's answers in the directory's filter
+ * categories.
+ */
+export interface AbpiPageExtras {
+    categories?: {
+        therapeuticArea: string[] | null;
+        sampleType: string[] | null;
+        dataHeld: string[] | null;
+        nation: string[] | null;
+    } | null;
+}
+
 export interface AbpiAnswer {
     /** Short label shown above the badge. */
     label: string;
@@ -38,7 +52,7 @@ export interface AbpiAnswer {
 }
 
 export interface AbpiFactsProps {
-    /** Credit shown top right, e.g. "Source: ABPI BioBanks Review 2026". */
+    /** Credit shown top right, e.g. "Source: ABPI cohorts and biobanks directory 2026". */
     source?: string;
     /** The Yes/No/Uncertain answers, in the order shown. */
     answers: AbpiAnswer[];
@@ -381,7 +395,9 @@ export const makeComponents = (ctx: MetadataViewContext): AbpiVocabulary => {
     const Text = components.text as ComponentType<RendererProps>;
 
     const AbpiFacts = ({ source, answers }: AbpiFactsProps) => {
-        const categories = ctx.abpiCategories;
+        const categories =
+            (ctx.partnerExtras as AbpiPageExtras | null | undefined)
+                ?.categories ?? null;
         const size = textAt(ctx.data, SIZE_PATH);
         const tiles = size ? sizeTiles(size) : null;
         const location = textAt(ctx.data, LOCATION_PATH)

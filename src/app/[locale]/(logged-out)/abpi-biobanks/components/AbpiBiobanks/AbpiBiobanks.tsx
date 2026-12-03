@@ -27,9 +27,11 @@ import usePostSwr from "@/hooks/usePostSwr";
 import notificationService from "@/services/notification";
 import apis from "@/config/apis";
 import { sortByOptionsDataset } from "@/config/forms/search";
+import { DownloadIcon } from "@/consts/icons";
 import { HDRUK_SOURCE_VALUE } from "@/consts/search";
 import { downloadFile } from "@/utils/download";
 import ResultCard from "../../../search/components/ResultCard";
+import { abpiCardFacts } from "../../utils/abpiCardFacts";
 import {
     ABPI_FILTERS,
     ABPI_PER_PAGE,
@@ -39,6 +41,7 @@ import {
     parseAbpiParams,
     withFilterToggled,
 } from "../../utils/abpiSearch";
+import AbpiAlsoOnGateway from "../AbpiAlsoOnGateway";
 import AbpiCardDetails from "../AbpiCardDetails";
 
 const TRANSLATION_PATH = "pages.abpiBiobanks";
@@ -250,7 +253,15 @@ const AbpiBiobanks = () => {
                         <Typography sx={{ fontWeight: 600 }}>
                             {t("results", { count: total })}
                         </Typography>
-                        <Box sx={{ p: 0, display: "flex", gap: 2 }}>
+                        <Box
+                            sx={{
+                                p: 0,
+                                display: "flex",
+                                gap: 2,
+                                // Bottom-aligned: the Sort label sits above
+                                // its box, so centring lifts the button.
+                                alignItems: "flex-end",
+                            }}>
                             <TextField
                                 select
                                 size="small"
@@ -267,10 +278,13 @@ const AbpiBiobanks = () => {
                                     </MenuItem>
                                 ))}
                             </TextField>
+                            {/* As the main search's download button. */}
                             <Button
-                                purpose="secondary"
+                                purpose="tertiary"
+                                startIcon={<DownloadIcon />}
                                 onClick={onDownload}
-                                disabled={isDownloading || !total}>
+                                disabled={isDownloading || !total}
+                                sx={{ whiteSpace: "nowrap", flexShrink: 0 }}>
                                 {t("download")}
                             </Button>
                         </Box>
@@ -284,22 +298,29 @@ const AbpiBiobanks = () => {
                         {/* An entry describes a cohort or biobank, not a
                             dataset that can be requested: the survey's size
                             and samples, no request actions or quick view.
-                            The team that hosts the entries isn't shown. */}
-                        {hits.map(hit => (
-                            <ResultCard
-                                key={hit._id}
-                                result={hit}
-                                isCohortDiscoveryDisabled
-                                hideActions
-                                hideQuickView
-                                hideCustodian
-                                details={
-                                    <AbpiCardDetails
-                                        abpi={hit.metadata?.additional?.abpi}
-                                    />
-                                }
-                            />
-                        ))}
+                            The team that hosts the entries isn't shown; the
+                            Gateway dataset an entry is also on is, beside
+                            its title. */}
+                        {hits.map(hit => {
+                            const facts = abpiCardFacts(hit);
+
+                            return (
+                                <ResultCard
+                                    key={hit._id}
+                                    result={hit}
+                                    isCohortDiscoveryDisabled
+                                    hideActions
+                                    hideQuickView
+                                    hideCustodian
+                                    titleAside={
+                                        <AbpiAlsoOnGateway
+                                            links={facts?.alsoOnGateway ?? []}
+                                        />
+                                    }
+                                    details={<AbpiCardDetails abpi={facts} />}
+                                />
+                            );
+                        })}
                     </List>
 
                     {total > ABPI_PER_PAGE && (

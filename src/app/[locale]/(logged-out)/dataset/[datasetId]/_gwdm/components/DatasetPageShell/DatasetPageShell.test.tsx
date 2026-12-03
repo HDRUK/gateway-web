@@ -503,7 +503,7 @@ describe("DatasetPageShell", () => {
                 ).toBeInTheDocument();
                 expect(
                     within(panel()).getByText(
-                        "Source: ABPI BioBanks Review 2026"
+                        "Source: ABPI cohorts and biobanks directory 2026"
                     )
                 ).toBeInTheDocument();
             });
