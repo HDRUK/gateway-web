@@ -1,3 +1,15 @@
+## [2.53.0](https://github.com/HDRUK/gateway-web/compare/v2.52.0...v2.53.0) (2026-12-03)
+
+### ✨ Features
+
+* **GAT-9832:** Implements new pages for inclusion of new partner cat… (#1775) ([89d88cc](https://github.com/HDRUK/gateway-web/commit/89d88cc8307abaecef52daf17bb12056711966bd)), closes [GAT-9832](undefinedGAT-9832)
+* **GAT-9928:** Use left nav from ui library (#1763) ([85491d6](https://github.com/HDRUK/gateway-web/commit/85491d608d42e432a0d46c05ae6b4bc4f19c953a)), closes [GAT-9928](undefinedGAT-9928)
+* **GAT-9930:** update variables to match v1 figma (#1765) ([2d689d5](https://github.com/HDRUK/gateway-web/commit/2d689d595e34e80060226efe72cf7e7872542b7c)), closes [GAT-9930](undefinedGAT-9930)
+
+### 🐛 Bug Fixes
+
+* **GAT-9627:** fix email verification typo (#1766) ([2e64856](https://github.com/HDRUK/gateway-web/commit/2e648566f4d73b6013a006800acf264b176903ce))
+
 ## [2.52.0](https://github.com/HDRUK/gateway-web/compare/v2.51.0...v2.52.0) (2026-11-26)
 
 ### ✨ Features
