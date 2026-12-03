@@ -27,6 +27,7 @@ import usePostSwr from "@/hooks/usePostSwr";
 import notificationService from "@/services/notification";
 import apis from "@/config/apis";
 import { sortByOptionsDataset } from "@/config/forms/search";
+import { DownloadIcon } from "@/consts/icons";
 import { HDRUK_SOURCE_VALUE } from "@/consts/search";
 import { downloadFile } from "@/utils/download";
 import ResultCard from "../../../search/components/ResultCard";
@@ -251,7 +252,15 @@ const AbpiBiobanks = () => {
                         <Typography sx={{ fontWeight: 600 }}>
                             {t("results", { count: total })}
                         </Typography>
-                        <Box sx={{ p: 0, display: "flex", gap: 2 }}>
+                        <Box
+                            sx={{
+                                p: 0,
+                                display: "flex",
+                                gap: 2,
+                                // Bottom-aligned: the Sort label sits above
+                                // its box, so centring lifts the button.
+                                alignItems: "flex-end",
+                            }}>
                             <TextField
                                 select
                                 size="small"
@@ -268,10 +277,13 @@ const AbpiBiobanks = () => {
                                     </MenuItem>
                                 ))}
                             </TextField>
+                            {/* As the main search's download button. */}
                             <Button
-                                purpose="secondary"
+                                purpose="tertiary"
+                                startIcon={<DownloadIcon />}
                                 onClick={onDownload}
-                                disabled={isDownloading || !total}>
+                                disabled={isDownloading || !total}
+                                sx={{ whiteSpace: "nowrap", flexShrink: 0 }}>
                                 {t("download")}
                             </Button>
                         </Box>

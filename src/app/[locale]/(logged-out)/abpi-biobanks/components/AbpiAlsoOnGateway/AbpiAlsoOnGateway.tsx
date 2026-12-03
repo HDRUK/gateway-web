@@ -1,6 +1,7 @@
 import { tokens } from "@hdruk/ui/theme";
 import { useTranslations } from "next-intl";
 import Link from "@/components/Link";
+import { OpenInNewIcon } from "@/consts/icons";
 import { RouteName } from "@/consts/routeName";
 
 interface AbpiAlsoOnGatewayProps {
@@ -50,6 +51,10 @@ const AbpiAlsoOnGateway = ({ links }: AbpiAlsoOnGatewayProps) => {
                     }
                     sx={pillSx}>
                     {t("alsoOnGateway")}
+                    <OpenInNewIcon
+                        aria-hidden
+                        sx={{ fontSize: 14, ml: 0.75, verticalAlign: "-2px" }}
+                    />
                 </Link>
             ))}
         </>

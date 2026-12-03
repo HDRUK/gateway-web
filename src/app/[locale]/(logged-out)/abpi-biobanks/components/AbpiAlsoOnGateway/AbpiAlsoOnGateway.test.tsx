@@ -16,6 +16,20 @@ describe("AbpiAlsoOnGateway", () => {
         expect(link).toHaveTextContent("Also on the Gateway");
     });
 
+    it("shows a link icon, hidden from screen readers", () => {
+        render(
+            <AbpiAlsoOnGateway
+                links={[{ id: 23, title: "Example Linked Dataset" }]}
+            />
+        );
+
+        const icon = screen
+            .getByRole("link")
+            .querySelector('[data-testid="OpenInNewIcon"]');
+        expect(icon).not.toBeNull();
+        expect(icon).toHaveAttribute("aria-hidden", "true");
+    });
+
     it("still links when the stored link has no title", () => {
         render(<AbpiAlsoOnGateway links={[{ id: 24, title: null }]} />);
 
