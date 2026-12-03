@@ -148,6 +148,12 @@ describe("AbpiBiobanks", () => {
                                     abpi: {
                                         size: "~2,000 participants",
                                         sampleTypes: "Saliva",
+                                        alsoOnGateway: [
+                                            {
+                                                id: 23,
+                                                title: "Example Linked Dataset",
+                                            },
+                                        ],
                                     },
                                 },
                             },
@@ -169,10 +175,29 @@ describe("AbpiBiobanks", () => {
         expect(
             screen.queryByRole("button", { name: "Quick view" })
         ).not.toBeInTheDocument();
+        // The link to the Gateway dataset sits beside the entry's title.
+        const chip = screen.getByRole("link", {
+            name: "Also on the Gateway: Example Linked Dataset",
+        });
+        expect(chip).toHaveAttribute("href", "/dataset/23");
+        expect(chip.parentElement?.querySelector("h3")).not.toBeNull();
         // The team that hosts the entries isn't advertised on them.
         expect(
             container.querySelector('a[href^="/data-custodian/"]')
         ).toBeNull();
+    });
+
+    it("is titled the ABPI cohorts and biobanks directory", async () => {
+        renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByRole("heading", {
+                name: "ABPI cohorts and biobanks directory",
+            })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByLabelText("Search ABPI cohorts and biobanks directory")
+        ).toBeInTheDocument();
     });
 
     it("credits the survey", async () => {

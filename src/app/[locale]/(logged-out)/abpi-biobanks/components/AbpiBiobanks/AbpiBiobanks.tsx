@@ -39,6 +39,7 @@ import {
     parseAbpiParams,
     withFilterToggled,
 } from "../../utils/abpiSearch";
+import AbpiAlsoOnGateway from "../AbpiAlsoOnGateway";
 import AbpiCardDetails from "../AbpiCardDetails";
 
 const TRANSLATION_PATH = "pages.abpiBiobanks";
@@ -284,7 +285,9 @@ const AbpiBiobanks = () => {
                         {/* An entry describes a cohort or biobank, not a
                             dataset that can be requested: the survey's size
                             and samples, no request actions or quick view.
-                            The team that hosts the entries isn't shown. */}
+                            The team that hosts the entries isn't shown; the
+                            Gateway dataset an entry is also on is, beside
+                            its title. */}
                         {hits.map(hit => (
                             <ResultCard
                                 key={hit._id}
@@ -293,6 +296,14 @@ const AbpiBiobanks = () => {
                                 hideActions
                                 hideQuickView
                                 hideCustodian
+                                titleAside={
+                                    <AbpiAlsoOnGateway
+                                        links={
+                                            hit.metadata?.additional?.abpi
+                                                ?.alsoOnGateway ?? []
+                                        }
+                                    />
+                                }
                                 details={
                                     <AbpiCardDetails
                                         abpi={hit.metadata?.additional?.abpi}

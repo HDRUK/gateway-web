@@ -127,6 +127,8 @@ interface Metadata {
         abpi?: {
             size?: string | null;
             sampleTypes?: string | null;
+            /** Active Gateway datasets the entry is also on, by dataset id. */
+            alsoOnGateway?: { id: number; title: string | null }[];
         } | null;
     };
     observations?: [

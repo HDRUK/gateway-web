@@ -38,7 +38,7 @@ export interface AbpiAnswer {
 }
 
 export interface AbpiFactsProps {
-    /** Credit shown top right, e.g. "Source: ABPI BioBanks Review 2026". */
+    /** Credit shown top right, e.g. "Source: ABPI cohorts and biobanks directory 2026". */
     source?: string;
     /** The Yes/No/Uncertain answers, in the order shown. */
     answers: AbpiAnswer[];

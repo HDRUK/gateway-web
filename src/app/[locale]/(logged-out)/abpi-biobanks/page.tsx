@@ -5,7 +5,7 @@ import AbpiBiobanks from "./components/AbpiBiobanks";
 
 export const metadata = metaData(
     {
-        title: "ABPI BioBanks Review",
+        title: "ABPI cohorts and biobanks directory",
         description:
             "UK cohorts and biobanks from the ABPI Biobanks Survey 2026.",
     },

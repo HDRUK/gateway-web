@@ -39,6 +39,8 @@ interface ResultCardProps {
     hideCustodian?: boolean;
     /** Shown in place of the population size and date range. */
     details?: ReactNode;
+    /** Shown beside the title, e.g. a badge or link. */
+    titleAside?: ReactNode;
 }
 
 const TRANSLATION_PATH = "pages.search.components.ResultCard";
@@ -51,6 +53,7 @@ const ResultCard = ({
     hideQuickView = false,
     hideCustodian = false,
     details,
+    titleAside,
 }: ResultCardProps) => {
     const t = useTranslations(TRANSLATION_PATH);
     const pathname = usePathname();
@@ -222,20 +225,31 @@ const ResultCard = ({
                                     display: "flex",
                                     flexDirection: "column",
                                 }}>
-                                <h3 style={{ margin: 0 }}>
-                                    <Link
-                                        id={resultId}
-                                        href={`${RouteName.DATASET_ITEM}/${datasetId}`}
-                                        fontSize={16}
-                                        fontWeight={600}
-                                        marginBottom={0.5}
-                                        marginRight={{
-                                            sm: 0,
-                                            md: 1,
-                                        }}>
-                                        {metadata.summary.shortTitle}
-                                    </Link>
-                                </h3>
+                                <Box
+                                    sx={{
+                                        p: 0,
+                                        display: "flex",
+                                        flexWrap: "wrap",
+                                        alignItems: "center",
+                                        columnGap: 1,
+                                        rowGap: 0.5,
+                                    }}>
+                                    <h3 style={{ margin: 0 }}>
+                                        <Link
+                                            id={resultId}
+                                            href={`${RouteName.DATASET_ITEM}/${datasetId}`}
+                                            fontSize={16}
+                                            fontWeight={600}
+                                            marginBottom={0.5}
+                                            marginRight={{
+                                                sm: 0,
+                                                md: 1,
+                                            }}>
+                                            {metadata.summary.shortTitle}
+                                        </Link>
+                                    </h3>
+                                    {titleAside}
+                                </Box>
                                 {!hideCustodian && (
                                     <Link
                                         href={linkHref}
