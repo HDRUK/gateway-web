@@ -32,7 +32,6 @@ import { sortByOptionsDataset } from "@/config/forms/search";
 import { DownloadIcon } from "@/consts/icons";
 import { HDRUK_SOURCE_VALUE } from "@/consts/search";
 import { downloadFile } from "@/utils/download";
-import abpiLogo from "../../../../../../../public/images/logos/abpi-white.png";
 import ResultCard from "../../../search/components/ResultCard";
 import { abpiCardFacts } from "../../utils/abpiCardFacts";
 import {
@@ -184,7 +183,9 @@ const AbpiBiobanks = () => {
                         }}>
                         <Box sx={{ p: 0, width: { xs: 140, md: 200 } }}>
                             <Image
-                                src={abpiLogo}
+                                src="/images/logos/abpi-white.png"
+                                width={1010}
+                                height={610}
                                 alt={t("logoAlt")}
                                 sizes="200px"
                                 style={{ width: "100%", height: "auto" }}
