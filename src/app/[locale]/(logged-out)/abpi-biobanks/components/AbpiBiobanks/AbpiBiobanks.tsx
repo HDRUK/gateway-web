@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { Button } from "@hdruk/ui";
+import { tokens } from "@hdruk/ui/theme";
 import {
     Checkbox,
     FormControlLabel,
@@ -11,6 +12,7 @@ import {
     TextField,
 } from "@mui/material";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FileExport } from "@/interfaces/FileExport";
 import {
@@ -141,10 +143,56 @@ const AbpiBiobanks = () => {
                 <Typography variant="h1" sx={{ mb: 1 }}>
                     {t("title")}
                 </Typography>
-                <Typography sx={{ mb: 0.5 }}>{t("intro")}</Typography>
-                <Typography variant="body2" sx={{ mb: 3 }}>
-                    {t("credit")}
-                </Typography>
+                <Box
+                    sx={{
+                        p: 0,
+                        mt: 2,
+                        mb: 3,
+                        display: "grid",
+                        gap: { xs: 2, md: 4 },
+                        gridTemplateColumns: { xs: "1fr", md: "1fr auto" },
+                        alignItems: "start",
+                    }}>
+                    <Box sx={{ p: 0 }}>
+                        <Typography variant="h2" sx={{ mb: 1 }}>
+                            {t("intro.heading")}
+                        </Typography>
+                        <Typography sx={{ mb: 1 }}>
+                            {t("intro.purpose")}
+                        </Typography>
+                        <Typography sx={{ mb: 2 }}>
+                            {t("intro.report")}
+                        </Typography>
+                        <Typography variant="h2" sx={{ mb: 1 }}>
+                            {t("about.heading")}
+                        </Typography>
+                        <Typography sx={{ mb: 1 }}>
+                            {t("about.scope")}
+                        </Typography>
+                        <Typography>{t("about.limitations")}</Typography>
+                    </Box>
+                    {/* The supplied logo is white-only, so it needs a dark tile. */}
+                    <Box
+                        sx={{
+                            order: { xs: -1, md: 0 },
+                            justifySelf: "start",
+                            p: { xs: 2, md: 3 },
+                            borderRadius: 2,
+                            backgroundColor: tokens.text.primaryDefault,
+                            lineHeight: 0,
+                        }}>
+                        <Box sx={{ p: 0, width: { xs: 140, md: 200 } }}>
+                            <Image
+                                src="/images/logos/abpi-white.png"
+                                width={1010}
+                                height={610}
+                                alt={t("logoAlt")}
+                                sizes="200px"
+                                style={{ width: "100%", height: "auto" }}
+                            />
+                        </Box>
+                    </Box>
+                </Box>
 
                 <Box
                     component="form"

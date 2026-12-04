@@ -1267,8 +1267,17 @@
         "abpiBiobanks": {
             "breadcrumbHome": "Home",
             "title": "ABPI cohorts and biobanks directory",
-            "intro": "UK cohorts and biobanks from the ABPI Biobanks Survey 2026. Survey data provided by ABPI.",
-            "credit": "Survey carried out by RAND Europe for ABPI.",
+            "logoAlt": "Association of the British Pharmaceutical Industry (ABPI) logo",
+            "intro": {
+                "heading": "Introduction",
+                "purpose": "This directory brings together UK cohorts and biobanks identified through a mapping exercise undertaken by RAND Europe for the Association of the British Pharmaceutical Industry (ABPI). It helps researchers see which resources exist, what samples and data they hold, and how to request access.",
+                "report": "The directory accompanies the ABPI report, The invisible infrastructure: unlocking UK samples for medicines discovery, which sets out the findings of the mapping and makes recommendations to change and improve the UK landscape for medicines discovery. Read the report here."
+            },
+            "about": {
+                "heading": "About this directory",
+                "scope": "The directory includes UK-based cohorts and biobanks that collect, hold or provide access to human samples and/or participant-level data for research. These include population-based and condition-specific resources, and those involving healthy participants. The mapping focused on resources that have received public, charity or not-for-profit funding within the last five years.",
+                "limitations": "All information in the directory was obtained from publicly available sources. The directory is not intended to be exhaustive, and some established resources may not be included. The absence of a cohort or biobank does not mean it is unavailable for research. Where information was missing or unclear in public sources, it has been recorded as such rather than inferred, so gaps should not be read as the absence of a feature. Details may change, so please check with the relevant data custodian before planning a study. The resource includes contact details to enable this."
+            },
             "alsoOnGateway": "These records also appear in Datasets & BioSamples.",
             "searchPlaceholder": "Enter your search term",
             "searchHint": "Search, for example, by biobank name, therapeutic area, sample type or lead organisation",

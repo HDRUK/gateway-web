@@ -210,4 +210,40 @@ describe("AbpiBiobanks", () => {
             await screen.findByText(/RAND Europe/, { exact: false })
         ).toBeInTheDocument();
     });
+
+    it("introduces the directory and explains its scope and limits", async () => {
+        renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByRole("heading", {
+                level: 2,
+                name: "Introduction",
+            })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole("heading", {
+                level: 2,
+                name: "About this directory",
+            })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/The invisible infrastructure/)
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/The directory is not intended to be exhaustive/)
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText("Survey carried out by RAND Europe for ABPI.")
+        ).not.toBeInTheDocument();
+    });
+
+    it("shows the ABPI logo alongside the introduction", async () => {
+        renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByRole("img", {
+                name: "Association of the British Pharmaceutical Industry (ABPI) logo",
+            })
+        ).toBeInTheDocument();
+    });
 });
