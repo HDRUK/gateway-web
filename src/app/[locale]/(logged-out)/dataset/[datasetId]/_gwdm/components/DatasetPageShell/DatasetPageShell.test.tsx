@@ -695,14 +695,36 @@ describe("DatasetPageShell", () => {
             ) as HTMLElement;
             expect(missing).not.toBeNull();
             expect(
-                within(missing).getByText("Supplementary data available")
+                within(missing).getByText("Other (samples and data)")
             ).toBeInTheDocument();
             expect(
                 within(missing).getByText("Not provided")
             ).toBeInTheDocument();
             expect(within(missing).getAllByText("Not applicable").length).toBe(
-                3
+                2
             );
+        });
+
+        it("shows clinical and supplementary data as one field", () => {
+            const { container } = renderAbpi();
+            const abpi = container.querySelector(
+                "#section-abpi"
+            ) as HTMLElement;
+
+            expect(
+                within(abpi).getByText("Clinical and supplementary data")
+            ).toBeInTheDocument();
+            expect(
+                within(abpi).getByText(
+                    "Baseline questionnaire; anthropometry; blood biochemistry"
+                )
+            ).toBeInTheDocument();
+            expect(
+                within(container).queryByText("Type(s) of clinical data")
+            ).not.toBeInTheDocument();
+            expect(
+                within(container).queryByText("Supplementary data available")
+            ).not.toBeInTheDocument();
         });
     });
 
