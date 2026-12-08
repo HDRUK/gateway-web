@@ -23,6 +23,6 @@ The RAND Europe credit is part of `intro.purpose`. There is no separate credit l
 
 ## Logo
 
-The ABPI logo (`public/images/logos/abpi-white.png`, 1010×610) sits to the right of the copy. On screens narrower than `md` it moves above the copy. It is shown at 200px wide (140px on small screens), and its height follows from the image's ratio. ABPI supplied the logo in white only, so it sits on a dark tile (`tokens.text.primaryDefault`). If ABPI sends a version for light backgrounds, swap the file in and drop the tile. The alt text is `logoAlt`.
+The ABPI logo (`public/images/logos/abpi.png`, 1010×610, full-colour on a transparent background) sits to the right of the copy. On screens narrower than `md` it moves above the copy. It is shown at 200px wide (140px on small screens), and its height follows from the image's ratio. It sits directly on the page background, with no tile behind it. The alt text is `logoAlt`.
 
 `intro.report` ends with "Read the report here." as plain text. When the report is published, turn it into a link with `t.rich`.
