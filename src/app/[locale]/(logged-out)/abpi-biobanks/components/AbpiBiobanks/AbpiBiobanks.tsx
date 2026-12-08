@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from "react";
 import { Button } from "@hdruk/ui";
-import { tokens } from "@hdruk/ui/theme";
 import {
     Checkbox,
     FormControlLabel,
@@ -171,26 +170,22 @@ const AbpiBiobanks = () => {
                         </Typography>
                         <Typography>{t("about.limitations")}</Typography>
                     </Box>
-                    {/* The supplied logo is white-only, so it needs a dark tile. */}
                     <Box
                         sx={{
                             order: { xs: -1, md: 0 },
                             justifySelf: "start",
-                            p: { xs: 2, md: 3 },
-                            borderRadius: 2,
-                            backgroundColor: tokens.text.primaryDefault,
+                            p: 0,
+                            width: { xs: 140, md: 200 },
                             lineHeight: 0,
                         }}>
-                        <Box sx={{ p: 0, width: { xs: 140, md: 200 } }}>
-                            <Image
-                                src="/images/logos/abpi-white.png"
-                                width={1010}
-                                height={610}
-                                alt={t("logoAlt")}
-                                sizes="200px"
-                                style={{ width: "100%", height: "auto" }}
-                            />
-                        </Box>
+                        <Image
+                            src="/images/logos/abpi.png"
+                            width={1010}
+                            height={610}
+                            alt={t("logoAlt")}
+                            sizes="200px"
+                            style={{ width: "100%", height: "auto" }}
+                        />
                     </Box>
                 </Box>
 
