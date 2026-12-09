@@ -94,6 +94,22 @@ and `crocod` content the shell drops the action bar, stats and mind map (see
 dataset. The section nav links only to top-level GWDM sections, so a case
 study's nav has a single `crocod` entry.
 
+## Cohorts and biobanks (library only)
+
+An ABPI survey entry describes a cohort or biobank, not a requestable
+dataset. The shell drops the access request and enquiry buttons, the stats
+tiles and the mind map, but keeps "Add to library". It does this when either:
+
+- the record says so: `required.recordType: "cohortBiobank"` with `abpi`
+  content (`isCohortBiobank` in `lib/gwdmPageFacts.ts`), or
+- the template says so: `meta.libraryOnly: true` (`GatewayTemplateMeta`).
+
+`overrides/ABPI/default` sets `libraryOnly`, because entries ingested from the
+ABPI spreadsheet don't always carry a `recordType`. Without that flag they
+showed the full dataset chrome in preprod, since only the test fixture had
+`recordType` set. Every record that resolves to the ABPI template is
+library-only, whatever its `recordType` says.
+
 ## The HDRUK default mirrors the existing page
 
 `overrides/HDRUK/default` sets `meta.layout: "production"` and renders

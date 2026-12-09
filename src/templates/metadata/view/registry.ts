@@ -17,6 +17,14 @@ export interface GatewayTemplateMeta extends TemplateMeta {
      * doesn't own.
      */
     hideCustodian?: boolean;
+    /**
+     * The template's records have nothing to request: the page frame drops
+     * the access request and enquiry buttons, the stats tiles and the mind
+     * map, but keeps "Add to library". Set by templates whose partner only
+     * publishes such records (ABPI), so the page doesn't depend on each
+     * record carrying `required.recordType`.
+     */
+    libraryOnly?: boolean;
 }
 
 // Partners without a template of their own fall back to HDRUK's.
