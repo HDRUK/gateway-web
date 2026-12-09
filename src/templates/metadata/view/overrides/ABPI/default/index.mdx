@@ -20,6 +20,9 @@ export const meta = {
   sections: ["summary", "abpi", "linkage", "missingValues"],
   // The team that hosts the entries isn't advertised on them.
   hideCustodian: true,
+  // Nothing to request: no access buttons, stats or mind map, whatever the
+  // record's recordType says (ingested entries may not carry one).
+  libraryOnly: true,
 };
 
 <AbpiFacts

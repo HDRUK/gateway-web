@@ -26,3 +26,9 @@ The RAND Europe credit is part of `intro.purpose`. There is no separate credit l
 The ABPI logo (`public/images/logos/abpi.png`, 1010×610, full-colour on a transparent background) sits to the right of the copy. On screens narrower than `md` it moves above the copy. It is shown at 200px wide (140px on small screens), and its height follows from the image's ratio. It sits directly on the page background, with no tile behind it. The alt text is `logoAlt`.
 
 `intro.report` ends with "Read the report here." as plain text. When the report is published, turn it into a link with `t.rich`.
+
+## Dataset page
+
+An ABPI entry's dataset page (`/dataset/{id}`, GWDM page) uses `src/templates/metadata/view/overrides/ABPI/default/index.mdx`. That template sets `meta.libraryOnly: true`, so the page has no access request or enquiry buttons, no stats tiles and no mind map, but keeps "Add to library".
+
+The flag is on the template, not only on the record, because entries ingested from the ABPI spreadsheet may not carry `required.recordType: "cohortBiobank"`. See the "Cohorts and biobanks" section of `src/templates/metadata/view/README.md`.

@@ -117,6 +117,11 @@ const DatasetPageShell = ({
     // hosts but doesn't own.
     const hideCustodian = !!(resolved.meta as GatewayTemplateMeta)
         .hideCustodian;
+    // Nothing to request: said by the record (recordType) or, for partners
+    // whose records may not carry one, by the template.
+    const libraryOnly =
+        facts.isCohortBiobank ||
+        !!(resolved.meta as GatewayTemplateMeta).libraryOnly;
     const productionSections = isProductionLayout
         ? buildProductionSections(data)
         : [];
@@ -176,7 +181,7 @@ const DatasetPageShell = ({
                     {!facts.isCaseStudy && (
                         <ActionBar
                             dataset={chromeDataset}
-                            libraryOnly={facts.isCohortBiobank}
+                            libraryOnly={libraryOnly}
                         />
                     )}
                     <MetadataFormat
@@ -230,7 +235,7 @@ const DatasetPageShell = ({
                 )}
             </Box>
 
-            {!facts.isCaseStudy && !facts.isCohortBiobank && (
+            {!facts.isCaseStudy && !libraryOnly && (
                 <Box sx={{ ...areaSx("stats"), overflow: "hidden" }}>
                     <DatasetStats
                         data={facts.legacyVersion}
@@ -240,7 +245,7 @@ const DatasetPageShell = ({
             )}
 
             <Box sx={mainColumnSx}>
-                {!facts.isCaseStudy && !facts.isCohortBiobank && (
+                {!facts.isCaseStudy && !libraryOnly && (
                     <Box sx={{ ...areaSx("mindmap"), overflow: "hidden" }}>
                         <DatasetMindMap
                             data={facts.legacyVersion}

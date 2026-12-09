@@ -130,13 +130,17 @@ describe("DatasetPageShell", () => {
                 screen.getByText("Back to search results")
             ).toBeInTheDocument();
             // A case study has nothing to request, so no action bar; an ABPI
-            // entry has nothing to request either, but can be saved.
+            // entry has nothing to request either, but can be saved - said
+            // by the record or by a `libraryOnly` template.
+            const libraryOnly =
+                fixture.isCohortBiobank ||
+                !!(template.meta as GatewayTemplateMeta).libraryOnly;
             const requests = [
                 "Start a Data Access Request",
                 "Make a general enquiry",
             ].map(label => screen.queryByText(label));
             requests.forEach(action =>
-                fixture.isCaseStudy || fixture.isCohortBiobank
+                fixture.isCaseStudy || libraryOnly
                     ? expect(action).not.toBeInTheDocument()
                     : expect(action).toBeInTheDocument()
             );
@@ -283,7 +287,11 @@ describe("DatasetPageShell", () => {
             });
 
             // Neither a case study nor an ABPI entry has data to download.
-            if (fixture.isCaseStudy || fixture.isCohortBiobank) {
+            if (
+                fixture.isCaseStudy ||
+                fixture.isCohortBiobank ||
+                (template.meta as GatewayTemplateMeta).libraryOnly
+            ) {
                 expect(download).not.toBeInTheDocument();
             } else {
                 expect(
@@ -643,6 +651,35 @@ describe("DatasetPageShell", () => {
             expect(screen.getByText("Add to library")).toBeInTheDocument();
         });
 
+        // Regression: ABPI entries ingested from the v3 spreadsheet arrive
+        // without `required.recordType`, so the record alone can't say it
+        // is a cohort or biobank. The ABPI template says so instead.
+        it("drops the dataset-only chrome even without a recordType", () => {
+            const dataset = generateAbpiGwdmDataset();
+            const metadata = dataset.versions[0].metadata
+                .metadata as unknown as { required: Record<string, unknown> };
+            delete metadata.required.recordType;
+
+            render(
+                <DatasetPageShell
+                    dataset={dataset}
+                    schema={gwdm23 as JSONSchemaDocument}
+                    template={templateFor("overrides/ABPI/default/index.mdx")}
+                />
+            );
+
+            expect(
+                screen.queryByText("Start a Data Access Request")
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByText("Population Size")
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByLabelText("Explore this dataset")
+            ).not.toBeInTheDocument();
+            expect(screen.getByText("Add to library")).toBeInTheDocument();
+        });
+
         it("labels each yes/no answer with its question", () => {
             const { container } = renderAbpi();
             const abpi = container.querySelector(
@@ -764,7 +801,8 @@ describe("DatasetPageShell", () => {
             <DatasetPageShell
                 dataset={generateHdrukGwdmDataset()}
                 schema={undefined}
-                template={templates[0]}
+                // A schema-driven template that keeps the access buttons.
+                template={templateFor("overrides/CRUK/default/index.mdx")}
             />
         );
 
