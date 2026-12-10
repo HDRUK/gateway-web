@@ -1,3 +1,19 @@
+## [2.54.0](https://github.com/HDRUK/gateway-web/compare/v2.53.0...v2.54.0) (2026-12-10)
+
+### ✨ Features
+
+* **GAT-8807:** Switching license to MIT (#1728) ([d349557](https://github.com/HDRUK/gateway-web/commit/d34955765614a1a6a524daa1016a47714b5baf7c)), closes [GAT-8807](undefinedGAT-8807)
+* **GAT-9832:** 3 - Tweaks for stakeholder review. (#1778) ([6d84c96](https://github.com/HDRUK/gateway-web/commit/6d84c96dc1a7d27da9f56a4cb47a884310d3c580)), closes [GAT-9832](undefinedGAT-9832)
+* **GAT-9832:** Slight changes to refactor components specifically for bespoke usage and override (#1777) ([afe103f](https://github.com/HDRUK/gateway-web/commit/afe103f9264c7a8465e25678e532958802b52862)), closes [GAT-9832](undefinedGAT-9832)
+* **GAT-9966:** Add external partner blurb and logo (#1779) ([e18b459](https://github.com/HDRUK/gateway-web/commit/e18b45945bc03cc83e340cb1d70343e9d7d37509)), closes [GAT-9966](undefinedGAT-9966)
+* **GAT-9970:** #2 Replace image with full colour version (#1781) ([1ad4be5](https://github.com/HDRUK/gateway-web/commit/1ad4be57f2df3a3a9fbb3f69b8a3d131fb39b61a)), closes [GAT-9970](undefinedGAT-9970)
+* **GAT-9970:** ABPI changes for updated v3 spreadsheet (#1780) ([f770f41](https://github.com/HDRUK/gateway-web/commit/f770f419fc3a287c0605721193510bc61fbf955d)), closes [GAT-9970](undefinedGAT-9970)
+
+### 🐛 Bug Fixes
+
+* **GAT-9999:** spider showing on cohort only pages incorrectly (#1783) ([667a7ea](https://github.com/HDRUK/gateway-web/commit/667a7eabe2080d711a0dff6a7559491ea8dcb99f)), closes [GAT-9999](undefinedGAT-9999)
+* **GAT-9999:** spider showing on cohort only pages incorrectly (#1783) (#1784) ([105f161](https://github.com/HDRUK/gateway-web/commit/105f1611774af3d82c109fc629a015d2c65e4a0d)), closes [GAT-9999](undefinedGAT-9999)
+
 ## [2.53.0](https://github.com/HDRUK/gateway-web/compare/v2.52.0...v2.53.0) (2026-12-03)
 
 ### ✨ Features
