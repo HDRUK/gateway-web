@@ -101,15 +101,18 @@ export const generateAbpiGwdmDataset = (): Dataset => ({
         metadata: cloneDeep(abpiGwdm23Metadata),
         sourceSchema: { model: "ABPI", version: "1.0.0" },
     }),
-    // As the API sorts the fixture's answers (config/abpi_facets.php).
-    abpi_categories: {
-        therapeuticArea: ["Cardiovascular", "Metabolic & diabetes"],
-        sampleType: ["Blood", "DNA / RNA"],
-        dataHeld: [
-            "Questionnaires & lifestyle",
-            "Physical measurements",
-            "Biomarkers & lab tests",
-        ],
-        nation: ["England"],
+    // What the API's ABPI extension adds for the dataset page: the fixture's
+    // answers sorted as config/abpi_facets.php sorts them.
+    partner_extras: {
+        categories: {
+            therapeuticArea: ["Cardiovascular", "Metabolic & diabetes"],
+            sampleType: ["Blood", "DNA / RNA"],
+            dataHeld: [
+                "Questionnaires & lifestyle",
+                "Physical measurements",
+                "Biomarkers & lab tests",
+            ],
+            nation: ["England"],
+        },
     },
 });

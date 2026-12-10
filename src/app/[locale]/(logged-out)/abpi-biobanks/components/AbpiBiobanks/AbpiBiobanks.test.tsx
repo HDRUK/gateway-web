@@ -1,6 +1,10 @@
 import mockRouter from "next-router-mock";
 import { MemoryRouterProvider } from "next-router-mock/MemoryRouterProvider";
-import { SearchAggregationData, SearchCategory } from "@/interfaces/Search";
+import {
+    SearchAggregationData,
+    SearchCategory,
+    SearchResultDataset,
+} from "@/interfaces/Search";
 import { fireEvent, render, screen, waitFor } from "@/utils/testUtils";
 import { generateSearchV2Response } from "@/mocks/data/search";
 import { postSearchV2Aggregation, SearchBody } from "@/mocks/handlers/search";
@@ -129,11 +133,117 @@ describe("AbpiBiobanks", () => {
         );
     });
 
+    it("lists entries with the survey's facts and no request actions or quick view", async () => {
+        const [hit] = generateSearchV2Response(SearchCategory.DATASETS).results
+            .HDRUK!.hits as SearchResultDataset[];
+        server.use(
+            postSearchV2Aggregation(
+                () =>
+                    generateSearchV2Response(SearchCategory.DATASETS, [
+                        {
+                            ...hit,
+                            metadata: {
+                                ...hit.metadata,
+                                additional: {
+                                    partner: {
+                                        context: "ABPI",
+                                        facts: {
+                                            size: "~2,000 participants",
+                                            sampleTypes: "Saliva",
+                                            alsoOnGateway: [
+                                                {
+                                                    id: 23,
+                                                    title: "Example Linked Dataset",
+                                                },
+                                            ],
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    ]),
+                requests
+            )
+        );
+
+        const { container } = renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByText("Population size: ~2,000 participants")
+        ).toBeInTheDocument();
+        expect(screen.getByText("BioSamples: Saliva")).toBeInTheDocument();
+        expect(
+            screen.queryByRole("button", { name: /^Actions/ })
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole("button", { name: "Quick view" })
+        ).not.toBeInTheDocument();
+        // The link to the Gateway dataset sits beside the entry's title.
+        const chip = screen.getByRole("link", {
+            name: "Also on the Gateway: Example Linked Dataset",
+        });
+        expect(chip).toHaveAttribute("href", "/dataset/23");
+        expect(chip.parentElement?.querySelector("h3")).not.toBeNull();
+        // The team that hosts the entries isn't advertised on them.
+        expect(
+            container.querySelector('a[href^="/data-custodian/"]')
+        ).toBeNull();
+    });
+
+    it("is titled the ABPI cohorts and biobanks directory", async () => {
+        renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByRole("heading", {
+                name: "ABPI cohorts and biobanks directory",
+            })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByLabelText("Search ABPI cohorts and biobanks directory")
+        ).toBeInTheDocument();
+    });
+
     it("credits the survey", async () => {
         renderPage("/abpi-biobanks");
 
         expect(
             await screen.findByText(/RAND Europe/, { exact: false })
+        ).toBeInTheDocument();
+    });
+
+    it("introduces the directory and explains its scope and limits", async () => {
+        renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByRole("heading", {
+                level: 2,
+                name: "Introduction",
+            })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole("heading", {
+                level: 2,
+                name: "About this directory",
+            })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/The invisible infrastructure/)
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/The directory is not intended to be exhaustive/)
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText("Survey carried out by RAND Europe for ABPI.")
+        ).not.toBeInTheDocument();
+    });
+
+    it("shows the ABPI logo alongside the introduction", async () => {
+        renderPage("/abpi-biobanks");
+
+        expect(
+            await screen.findByRole("img", {
+                name: "Association of the British Pharmaceutical Industry (ABPI) logo",
+            })
         ).toBeInTheDocument();
     });
 });

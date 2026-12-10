@@ -70,7 +70,7 @@ describe("Header", () => {
         ).toEqual(expected);
     });
 
-    it("offers ABPI BioBanks Review in the navigation menu only when its flag is on", async () => {
+    it("offers ABPI cohorts and biobanks directory in the navigation menu only when its flag is on", async () => {
         await act(() =>
             render(
                 <FeatureProvider feature={{ isAbpiBiobanksEnabled: true }}>
@@ -87,7 +87,7 @@ describe("Header", () => {
 
         expect(
             within(await screen.findByRole("menu")).getByRole("menuitem", {
-                name: "ABPI BioBanks Review",
+                name: "ABPI cohorts and biobanks directory",
             })
         ).toBeInTheDocument();
     });

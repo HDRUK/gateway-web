@@ -33,20 +33,20 @@ const cmsContent = {
 describe("Homepage", () => {
     // ABPI survey data is embargoed until 2027-01-11; the tile follows the
     // RenderSchemaABPI flag so it can't appear before the data does.
-    it("hides the ABPI BioBanks Review tile while its flag is off", () => {
+    it("hides the ABPI cohorts and biobanks directory tile while its flag is off", () => {
         render(<Homepage cmsContent={cmsContent} />);
 
-        expect(screen.queryByText("ABPI BioBanks Review")).not.toBeInTheDocument();
+        expect(screen.queryByText("ABPI cohorts and biobanks directory")).not.toBeInTheDocument();
         expect(
             screen.getByRole("link", { name: /Publications/ })
         ).toBeInTheDocument();
     });
 
-    it("links the ABPI BioBanks Review tile to its page when the flag is on", () => {
+    it("links the ABPI cohorts and biobanks directory tile to its page when the flag is on", () => {
         render(<Homepage cmsContent={cmsContent} showAbpiBiobanks />);
 
         expect(
-            screen.getByRole("link", { name: /ABPI BioBanks Review/ })
+            screen.getByRole("link", { name: /ABPI cohorts and biobanks directory/ })
         ).toHaveAttribute("href", "/abpi-biobanks");
     });
 });

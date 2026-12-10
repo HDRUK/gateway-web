@@ -123,11 +123,8 @@ interface Metadata {
     additional?: {
         containsBioSamples?: boolean;
         hasTechnicalMetadata?: boolean;
-        /** Card facts for ABPI survey records; null for every other record. */
-        abpi?: {
-            size?: string | null;
-            sampleTypes?: string | null;
-        } | null;
+        /** Facts the record's partner shows on its card; null for none. */
+        partner?: PartnerCardFacts | null;
     };
     observations?: [
         {
@@ -241,17 +238,21 @@ interface Dataset {
      */
     source_schema?: DatasetSchemaInfo | null;
     /**
-     * An ABPI entry's answers sorted into the ABPI BioBanks filter
-     * categories; null for every other dataset.
+     * What the dataset's partner extension adds for its page, shaped by the
+     * partner (the API's App\Partners); null when there is nothing to add.
+     * Read by that partner's template, not by shared code.
      */
-    abpi_categories?: AbpiCategories | null;
+    partner_extras?: Record<string, unknown> | null;
 }
 
-export interface AbpiCategories {
-    therapeuticArea: string[] | null;
-    sampleType: string[] | null;
-    dataHeld: string[] | null;
-    nation: string[] | null;
+/**
+ * A search result's partner card facts, from the API's partner extension
+ * for the record's partner context. `facts` is shaped by the partner and
+ * read by that partner's own components.
+ */
+export interface PartnerCardFacts {
+    context: string;
+    facts: Record<string, unknown>;
 }
 
 interface DataCustodianDataset {

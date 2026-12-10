@@ -17,7 +17,10 @@ import gwdm20 from "@/mocks/data/dataset/gwdm/schemas/GWDM-2.0.json";
 import gwdm21 from "@/mocks/data/dataset/gwdm/schemas/GWDM-2.1.json";
 import gwdm23 from "@/mocks/data/dataset/gwdm/schemas/GWDM-2.3.json";
 import { buildProductionSections } from "@/templates/metadata/view/production/productionLayout";
-import { listMetadataTemplates } from "@/templates/metadata/view/registry";
+import {
+    GatewayTemplateMeta,
+    listMetadataTemplates,
+} from "@/templates/metadata/view/registry";
 import DatasetPageShell from "./DatasetPageShell";
 
 jest.mock("next/navigation", () => ({
@@ -127,13 +130,17 @@ describe("DatasetPageShell", () => {
                 screen.getByText("Back to search results")
             ).toBeInTheDocument();
             // A case study has nothing to request, so no action bar; an ABPI
-            // entry has nothing to request either, but can be saved.
+            // entry has nothing to request either, but can be saved - said
+            // by the record or by a `libraryOnly` template.
+            const libraryOnly =
+                fixture.isCohortBiobank ||
+                !!(template.meta as GatewayTemplateMeta).libraryOnly;
             const requests = [
                 "Start a Data Access Request",
                 "Make a general enquiry",
             ].map(label => screen.queryByText(label));
             requests.forEach(action =>
-                fixture.isCaseStudy || fixture.isCohortBiobank
+                fixture.isCaseStudy || libraryOnly
                     ? expect(action).not.toBeInTheDocument()
                     : expect(action).toBeInTheDocument()
             );
@@ -144,15 +151,19 @@ describe("DatasetPageShell", () => {
                 expect(library).toBeInTheDocument();
             }
             expect(screen.getAllByText(title).length).toBeGreaterThan(0);
-            expect(
-                screen.getByRole("link", {
-                    name: dataset.versions[0].metadata.metadata.summary
-                        .publisher?.name as unknown as string,
-                })
-            ).toHaveAttribute(
-                "href",
-                `/${RouteName.DATA_CUSTODIANS_ITEM}/${dataset.team.id}`
-            );
+            // The custodian link stays unless the template opts out of it.
+            const custodian = screen.queryByRole("link", {
+                name: dataset.versions[0].metadata.metadata.summary.publisher
+                    ?.name as unknown as string,
+            });
+            if ((template.meta as GatewayTemplateMeta).hideCustodian) {
+                expect(custodian).not.toBeInTheDocument();
+            } else {
+                expect(custodian).toHaveAttribute(
+                    "href",
+                    `/${RouteName.DATA_CUSTODIANS_ITEM}/${dataset.team.id}`
+                );
+            }
             // GWDM is the internal storage model, so its version is never
             // shown as a schema version - only the submitted schema's is.
             const versions = screen
@@ -276,7 +287,11 @@ describe("DatasetPageShell", () => {
             });
 
             // Neither a case study nor an ABPI entry has data to download.
-            if (fixture.isCaseStudy || fixture.isCohortBiobank) {
+            if (
+                fixture.isCaseStudy ||
+                fixture.isCohortBiobank ||
+                (template.meta as GatewayTemplateMeta).libraryOnly
+            ) {
                 expect(download).not.toBeInTheDocument();
             } else {
                 expect(
@@ -412,6 +427,26 @@ describe("DatasetPageShell", () => {
         });
     });
 
+    it("names the data custodian unless the template hides it", () => {
+        const dataset = generatePrukGwdmDataset();
+        const { container } = render(
+            <DatasetPageShell
+                dataset={dataset}
+                schema={gwdm23 as JSONSchemaDocument}
+                template={templateFor("overrides/PRUK/default/index.mdx")}
+            />
+        );
+
+        expect(
+            container.querySelector(
+                `a[href="/data-custodian/${dataset.team?.id}"]`
+            )
+        ).not.toBeNull();
+        expect(screen.getAllByText(/^Data Custodian:/).length).toBeGreaterThan(
+            0
+        );
+    });
+
     describe("an ABPI survey entry", () => {
         const renderAbpi = () =>
             render(
@@ -438,6 +473,28 @@ describe("DatasetPageShell", () => {
             ).toBeGreaterThan(0);
         });
 
+        // The team that publishes the entries is not advertised on them.
+        it("doesn't name the publishing team in the title or sources", () => {
+            const { container } = renderAbpi();
+
+            expect(
+                container.querySelector('a[href^="/data-custodian/"]')
+            ).toBeNull();
+            expect(screen.queryAllByText(/^Data Custodian:/)).toHaveLength(0);
+        });
+
+        it("leaves the publishing organisation out of the summary", () => {
+            const { container } = renderAbpi();
+
+            const summary = container.querySelector(
+                "#section-summary"
+            ) as HTMLElement;
+            expect(summary).not.toBeNull();
+            expect(
+                within(summary).queryByText(/^Organisation/)
+            ).not.toBeInTheDocument();
+        });
+
         describe("key facts panel", () => {
             const panel = () =>
                 screen.getByRole("region", { name: "Key facts" });
@@ -454,7 +511,7 @@ describe("DatasetPageShell", () => {
                 ).toBeInTheDocument();
                 expect(
                     within(panel()).getByText(
-                        "Source: ABPI BioBanks Review 2026"
+                        "Source: ABPI cohorts and biobanks directory 2026"
                     )
                 ).toBeInTheDocument();
             });
@@ -512,7 +569,8 @@ describe("DatasetPageShell", () => {
 
             it("says when an answer was not provided", () => {
                 const dataset = generateAbpiGwdmDataset();
-                const metadata = dataset.versions[0].metadata.metadata as unknown as {
+                const metadata = dataset.versions[0].metadata
+                    .metadata as unknown as {
                     abpi: { consentAndAccess: Record<string, unknown> };
                 };
                 delete metadata.abpi.consentAndAccess.dataLinkage;
@@ -593,6 +651,35 @@ describe("DatasetPageShell", () => {
             expect(screen.getByText("Add to library")).toBeInTheDocument();
         });
 
+        // Regression: ABPI entries ingested from the v3 spreadsheet arrive
+        // without `required.recordType`, so the record alone can't say it
+        // is a cohort or biobank. The ABPI template says so instead.
+        it("drops the dataset-only chrome even without a recordType", () => {
+            const dataset = generateAbpiGwdmDataset();
+            const metadata = dataset.versions[0].metadata
+                .metadata as unknown as { required: Record<string, unknown> };
+            delete metadata.required.recordType;
+
+            render(
+                <DatasetPageShell
+                    dataset={dataset}
+                    schema={gwdm23 as JSONSchemaDocument}
+                    template={templateFor("overrides/ABPI/default/index.mdx")}
+                />
+            );
+
+            expect(
+                screen.queryByText("Start a Data Access Request")
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByText("Population Size")
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByLabelText("Explore this dataset")
+            ).not.toBeInTheDocument();
+            expect(screen.getByText("Add to library")).toBeInTheDocument();
+        });
+
         it("labels each yes/no answer with its question", () => {
             const { container } = renderAbpi();
             const abpi = container.querySelector(
@@ -645,14 +732,36 @@ describe("DatasetPageShell", () => {
             ) as HTMLElement;
             expect(missing).not.toBeNull();
             expect(
-                within(missing).getByText("Supplementary data available")
+                within(missing).getByText("Other (samples and data)")
             ).toBeInTheDocument();
             expect(
                 within(missing).getByText("Not provided")
             ).toBeInTheDocument();
             expect(within(missing).getAllByText("Not applicable").length).toBe(
-                3
+                2
             );
+        });
+
+        it("shows clinical and supplementary data as one field", () => {
+            const { container } = renderAbpi();
+            const abpi = container.querySelector(
+                "#section-abpi"
+            ) as HTMLElement;
+
+            expect(
+                within(abpi).getByText("Clinical and supplementary data")
+            ).toBeInTheDocument();
+            expect(
+                within(abpi).getByText(
+                    "Baseline questionnaire; anthropometry; blood biochemistry"
+                )
+            ).toBeInTheDocument();
+            expect(
+                within(container).queryByText("Type(s) of clinical data")
+            ).not.toBeInTheDocument();
+            expect(
+                within(container).queryByText("Supplementary data available")
+            ).not.toBeInTheDocument();
         });
     });
 
@@ -692,7 +801,8 @@ describe("DatasetPageShell", () => {
             <DatasetPageShell
                 dataset={generateHdrukGwdmDataset()}
                 schema={undefined}
-                template={templates[0]}
+                // A schema-driven template that keeps the access buttons.
+                template={templateFor("overrides/CRUK/default/index.mdx")}
             />
         );
 
