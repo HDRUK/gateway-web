@@ -11,7 +11,10 @@ import Link from "@/components/Link";
 import Typography from "@/components/Typography";
 import useDialog from "@/hooks/useDialog";
 import useFullPathname from "@/hooks/useFullPathname";
-import { CUSTOMER_PORTAL_SUPPORT_URL } from "@/config/hrefs";
+import {
+    CUSTOMER_PORTAL_REPORT_BUG_URL,
+    CUSTOMER_PORTAL_SUPPORT_URL,
+} from "@/config/hrefs";
 import useLoginProviders from "@/hooks/useLoginProviders";
 import ProviderLinks from "../ProviderLinks";
 
@@ -70,6 +73,18 @@ const ProvidersDialog = () => {
                             {t("suggestAnother")}
                         </Link>
                     </>
+                )}
+
+                {!institutionSelectVisible && (
+                    <Typography sx={{ mt: 2 }}>
+                        {t.rich("loginHelp", {
+                            link: chunks => (
+                                <Link href={CUSTOMER_PORTAL_REPORT_BUG_URL}>
+                                    {chunks}
+                                </Link>
+                            ),
+                        })}
+                    </Typography>
                 )}
 
                 <div
