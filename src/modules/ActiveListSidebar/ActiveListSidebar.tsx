@@ -15,6 +15,9 @@ import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
 import ActiveList from "@/components/ActiveList";
 import Box from "@/components/Box";
+import useSectionViewEvents, {
+    sectionAnchorId,
+} from "@/hooks/useSectionViewEvents";
 import { ChevronThinIcon } from "@/consts/icons";
 import {
     ActiveLinkWrapper,
@@ -44,6 +47,7 @@ const ActiveListSidebar = ({
     const t = useTranslations(TRANSLATION_PATH);
 
     const [activeItem, setActiveItem] = useState(0);
+    const viewAfterJump = useSectionViewEvents(items);
 
     const searchParams = useSearchParams();
     const isDatasetPage = usePathname()?.includes("dataset");
@@ -74,11 +78,12 @@ const ActiveListSidebar = ({
 
     const handleScroll = useCallback(
         (id: number) => {
-            const anchorId = items[id - 1]?.anchorId ?? `anchor${id}`;
+            const anchorId = sectionAnchorId(items, id);
             const section = document.getElementById(anchorId);
             const heading = section?.querySelector<HTMLElement>("h2");
 
             if (section) {
+                viewAfterJump(items[id - 1].label);
                 if (isMobile) {
                     const rect = section.getBoundingClientRect();
                     const desiredScroll =
@@ -100,7 +105,7 @@ const ActiveListSidebar = ({
                 }
             }
         },
-        [isDatasetPage, isMobile, items]
+        [isDatasetPage, isMobile, items, viewAfterJump]
     );
 
     return (

@@ -5,13 +5,78 @@ import {
     ExperimentFormValues,
     ExperimentPayload,
 } from "@/interfaces/Experiment";
-import { ValueType } from "@/components/Autocomplete/Autocomplete";
+import { OptionsType, ValueType } from "@/components/Autocomplete/Autocomplete";
+import {
+    BOOKMARK_PAGES,
+    DATASET_FORM_PAGES,
+    DATASET_PAGE,
+    ExperimentEvent,
+    TRIGGER_EVENT_FIELD,
+    TRIGGER_TARGET_FIELD,
+} from "@/consts/experiments";
 import { SearchRoundedIcon } from "@/consts/icons";
 import { formatDate } from "@/utils/date";
+import { datasetFields } from "@/app/[locale]/(logged-out)/dataset/[datasetId]/config";
+import { getDatasetFormSectionsAction } from "@/app/actions/getDatasetFormSectionsAction";
 import { inputComponents } from ".";
+
+interface EventDefinition {
+    value: ExperimentEvent;
+    label: string;
+    pages: RegExp;
+    sections?: (paths: string[]) => OptionsType[] | Promise<OptionsType[]>;
+}
 
 const exitIntentInfo =
     "Shows when the pointer leaves through the top of the window, towards the tabs, address bar or close button. Never shows on phones or tablets, which have no pointer to track.";
+
+const eventInfo =
+    "Only on pages that report it. The dataset form reports each section as people move between them, and pages with Bookmarks report each section as people scroll to it.";
+
+let formSections: Promise<OptionsType[]> | undefined;
+
+const datasetFormSections = () => {
+    if (!formSections) {
+        formSections = getDatasetFormSectionsAction();
+    }
+    return formSections;
+};
+
+const datasetPageSections = (paths: string[]) =>
+    paths.some(path => DATASET_PAGE.test(path))
+        ? datasetFields.map(({ sectionName }) => ({
+              value: sectionName,
+              label: sectionName,
+          }))
+        : [];
+
+const EVENTS: EventDefinition[] = [
+    {
+        value: ExperimentEvent.SECTION_ENTER,
+        label: "They open a form section",
+        pages: DATASET_FORM_PAGES,
+        sections: datasetFormSections,
+    },
+    {
+        value: ExperimentEvent.SECTION_LEAVE,
+        label: "They leave a form section",
+        pages: DATASET_FORM_PAGES,
+        sections: datasetFormSections,
+    },
+    {
+        value: ExperimentEvent.SECTION_VIEW,
+        label: "They scroll to a page section",
+        pages: BOOKMARK_PAGES,
+        sections: datasetPageSections,
+    },
+];
+
+const eventsFor = (paths: string[]) =>
+    EVENTS.filter(
+        ({ pages }) =>
+            !paths.length ||
+            paths.some(path => path.includes("**") || pages.test(path))
+    );
 
 const emptyDefinition = (): ExperimentDefinition => ({
     steps: [{ id: "step-1", blocks: [] }],
@@ -27,6 +92,8 @@ const defaultValues: ExperimentFormValues = {
     percentage: 100,
     trigger_on: "load",
     delay_seconds: 0,
+    trigger_event: ExperimentEvent.SECTION_ENTER,
+    trigger_target: "",
     frequency: "untilAnswered",
     starts_at: null,
     ends_at: null,
@@ -64,6 +131,14 @@ const validationSchema = yup.object({
         .typeError("Delay must be a number")
         .min(0)
         .label("Delay"),
+    trigger_event: yup
+        .string()
+        .when("trigger_on", {
+            is: "event",
+            then: schema => schema.required(),
+        })
+        .label("Event"),
+    trigger_target: yup.string().label("Section"),
     frequency: yup.string().required().label("Frequency"),
     starts_at: yup.string().nullable(),
     ends_at: yup.string().nullable(),
@@ -104,7 +179,9 @@ const settingsFields = [
 const targetingFields = (
     audience: string,
     trigger: string,
-    userOptions: { value: ValueType; label: string }[]
+    userOptions: { value: ValueType; label: string }[],
+    sectionOptions: OptionsType[],
+    events: EventDefinition[]
 ) => [
     {
         label: "Pages",
@@ -176,6 +253,14 @@ const targetingFields = (
                 label: "When they are about to leave (desktop only)",
                 value: "exitIntent",
             },
+            ...(events.length
+                ? [
+                      {
+                          label: "When something happens on the page",
+                          value: "event",
+                      },
+                  ]
+                : []),
         ],
     },
     ...(trigger === "delay"
@@ -185,6 +270,39 @@ const targetingFields = (
                   name: "delay_seconds",
                   component: inputComponents.TextField,
                   type: "number",
+              },
+          ]
+        : []),
+    ...(trigger === "event"
+        ? [
+              {
+                  label: "Event",
+                  name: TRIGGER_EVENT_FIELD,
+                  component: inputComponents.Select,
+                  required: true,
+                  info: eventInfo,
+                  options: events.map(({ value, label }) => ({
+                      value,
+                      label,
+                  })),
+              },
+              {
+                  label: "Section",
+                  name: TRIGGER_TARGET_FIELD,
+                  ...(sectionOptions.length
+                      ? {
+                            component: inputComponents.Select,
+                            displayEmpty: true,
+                            options: [
+                                { label: "Any section", value: "" },
+                                ...sectionOptions,
+                            ],
+                            info: "Brackets name the schemas that have a section, when not all do.",
+                        }
+                      : {
+                            component: inputComponents.TextField,
+                            info: "A form section's schema name, e.g. `enrichmentAndLinkage`, or a page section's heading in its Bookmarks. Leave empty for any section.",
+                        }),
               },
           ]
         : []),
@@ -211,6 +329,8 @@ const toFormValues = (experiment: AdminExperiment): ExperimentFormValues => ({
     percentage: experiment.targeting.percentage,
     trigger_on: experiment.trigger.on,
     delay_seconds: experiment.trigger.delaySeconds ?? 0,
+    trigger_event: experiment.trigger.event ?? ExperimentEvent.SECTION_ENTER,
+    trigger_target: experiment.trigger.target ?? "",
     frequency: experiment.trigger.frequency,
     starts_at: experiment.starts_at,
     ends_at: experiment.ends_at,
@@ -234,6 +354,10 @@ const toPayload = (values: ExperimentFormValues): ExperimentPayload => ({
         ...(values.trigger_on === "delay" && {
             delaySeconds: Number(values.delay_seconds),
         }),
+        ...(values.trigger_on === "event" && {
+            event: values.trigger_event,
+            ...(values.trigger_target && { target: values.trigger_target }),
+        }),
         frequency: values.frequency,
     },
     starts_at: values.starts_at
@@ -249,6 +373,8 @@ export {
     validationSchema as experimentValidationSchema,
     settingsFields as experimentSettingsFields,
     targetingFields as experimentTargetingFields,
+    EVENTS as experimentEvents,
+    eventsFor as experimentEventsFor,
     toFormValues as experimentToFormValues,
     toPayload as experimentToPayload,
 };

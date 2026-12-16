@@ -6,7 +6,11 @@ import {
 
 export type ExperimentStatus = "draft" | "active" | "paused" | "archived";
 
-export type ExperimentAudience = "all" | "logged_in" | "logged_out" | "user_ids";
+export type ExperimentAudience =
+    | "all"
+    | "logged_in"
+    | "logged_out"
+    | "user_ids";
 
 export interface ExperimentTargeting {
     paths: string[];
@@ -18,6 +22,8 @@ export interface ExperimentTargeting {
 export interface ExperimentTrigger {
     on: TriggerOn;
     delaySeconds?: number;
+    event?: string;
+    target?: string;
     frequency: TriggerFrequency;
 }
 
@@ -45,6 +51,8 @@ export interface ExperimentFormValues {
     percentage: number;
     trigger_on: TriggerOn;
     delay_seconds: number;
+    trigger_event: string;
+    trigger_target: string;
     frequency: TriggerFrequency;
     starts_at: string | null;
     ends_at: string | null;

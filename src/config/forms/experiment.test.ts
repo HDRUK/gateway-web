@@ -11,4 +11,27 @@ describe("experimentToPayload", () => {
         expect(payload.starts_at).toBe("2026-11-12");
         expect(payload.ends_at).toBe("2026-11-15");
     });
+
+    it("sends an event trigger's event, and its target only when set", () => {
+        const values = {
+            ...experimentDefaultValues,
+            trigger_on: "event" as const,
+            trigger_event: "section.enter",
+        };
+
+        expect(
+            experimentToPayload({ ...values, trigger_target: "coverage" })
+                .trigger
+        ).toEqual({
+            on: "event",
+            event: "section.enter",
+            target: "coverage",
+            frequency: "untilAnswered",
+        });
+        expect(experimentToPayload(values).trigger).toEqual({
+            on: "event",
+            event: "section.enter",
+            frequency: "untilAnswered",
+        });
+    });
 });

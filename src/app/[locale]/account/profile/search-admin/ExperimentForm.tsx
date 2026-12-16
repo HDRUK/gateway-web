@@ -13,6 +13,7 @@ import { Alert } from "@mui/material";
 import { useTranslations } from "next-intl";
 import { AdminExperiment, ExperimentFormValues } from "@/interfaces/Experiment";
 import { User } from "@/interfaces/User";
+import { OptionsType } from "@/components/Autocomplete/Autocomplete";
 import Box from "@/components/Box";
 import Form from "@/components/Form";
 import InputWrapper from "@/components/InputWrapper";
@@ -24,12 +25,18 @@ import usePut from "@/hooks/usePut";
 import apis from "@/config/apis";
 import {
     experimentDefaultValues,
+    experimentEvents,
+    experimentEventsFor,
     experimentSettingsFields,
     experimentTargetingFields,
     experimentToFormValues,
     experimentToPayload,
     experimentValidationSchema,
 } from "@/config/forms/experiment";
+import {
+    TRIGGER_EVENT_FIELD,
+    TRIGGER_TARGET_FIELD,
+} from "@/consts/experiments";
 import { getAvailableUsers } from "@/utils/user";
 import ExperimentRichTextEditor from "./ExperimentRichTextEditor";
 import useExperimentImageUpload from "./useExperimentImageUpload";
@@ -71,6 +78,15 @@ export default function ExperimentForm({
     const definition = useWatch({ control, name: "definition" });
     const audience = useWatch({ control, name: "audience" });
     const triggerOn = useWatch({ control, name: "trigger_on" });
+    const triggerEvent = useWatch({ control, name: TRIGGER_EVENT_FIELD });
+    const paths = useWatch({ control, name: "paths" });
+    const [sectionOptions, setSectionOptions] = useState<OptionsType[]>([]);
+    const isEvent = triggerOn === "event";
+    const availableEvents = useMemo(() => experimentEventsFor(paths), [paths]);
+    const event = isEvent
+        ? experimentEvents.find(({ value }) => value === triggerEvent)
+        : undefined;
+    const events = availableEvents.length || !event ? availableEvents : [event];
 
     const { data: users, isLoading: isLoadingUsers } = useGet<User[]>(
         `${apis.usersV1Url}?mini`,
@@ -80,6 +96,32 @@ export default function ExperimentForm({
         () => (Array.isArray(users) ? getAvailableUsers([], users) : []),
         [users]
     );
+
+    useEffect(() => {
+        if (
+            !isEvent ||
+            !availableEvents.length ||
+            availableEvents.some(({ value }) => value === triggerEvent)
+        ) {
+            return;
+        }
+        setValue(TRIGGER_EVENT_FIELD, availableEvents[0].value);
+        setValue(TRIGGER_TARGET_FIELD, "");
+    }, [isEvent, availableEvents, triggerEvent, setValue]);
+
+    useEffect(() => {
+        let isCurrent = true;
+        Promise.resolve(
+            event && event.sections ? event.sections(paths) : []
+        ).then(options => {
+            if (isCurrent) {
+                setSectionOptions(options);
+            }
+        });
+        return () => {
+            isCurrent = false;
+        };
+    }, [event, paths]);
 
     useEffect(() => {
         if (!existing) {
@@ -164,7 +206,9 @@ export default function ExperimentForm({
                             {experimentTargetingFields(
                                 audience,
                                 triggerOn,
-                                userOptions
+                                userOptions,
+                                sectionOptions,
+                                events
                             ).map(field => (
                                 <InputWrapper
                                     key={field.name}
