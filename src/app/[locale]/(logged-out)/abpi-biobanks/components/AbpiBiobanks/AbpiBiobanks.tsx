@@ -42,6 +42,7 @@ import {
     parseAbpiParams,
     withFilterToggled,
 } from "../../utils/abpiSearch";
+import { abpiTitle } from "../../utils/abpiTitle";
 import AbpiAlsoOnGateway from "../AbpiAlsoOnGateway";
 import AbpiCardDetails from "../AbpiCardDetails";
 
@@ -351,6 +352,10 @@ const AbpiBiobanks = () => {
                                 <ResultCard
                                     key={hit._id}
                                     result={hit}
+                                    title={abpiTitle(
+                                        hit.metadata?.summary?.title,
+                                        hit.metadata?.summary?.shortTitle
+                                    )}
                                     isCohortDiscoveryDisabled
                                     hideActions
                                     hideQuickView
