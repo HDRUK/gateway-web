@@ -8,6 +8,7 @@ import {
     CohortRequestAccess,
     CohortRequestUser,
 } from "@/interfaces/CohortRequest";
+import { CollabDraft } from "@/interfaces/Collab";
 import { ReducedCollection } from "@/interfaces/Collection";
 import { DashboardEntity, DashboardEntityCount } from "@/interfaces/Dashboard";
 import {
@@ -26,7 +27,6 @@ import {
     NetworkCustodiansSummaryData,
 } from "@/interfaces/DataCustodianNetwork";
 import { DataUse } from "@/interfaces/DataUse";
-import { CollabDraft } from "@/interfaces/Collab";
 import { Dataset } from "@/interfaces/Dataset";
 import { Filter } from "@/interfaces/Filter";
 import { FormHydrationSchema } from "@/interfaces/FormHydration";
@@ -534,6 +534,17 @@ async function getSchemaFromTraser(
             cache: {
                 tags: [`traser-schema-${schemaName}-${schemaVersion}`],
             },
+            serveRaw: true,
+            isPublic: true,
+        }
+    );
+}
+
+async function listSchemasFromTraser(): Promise<Record<string, string[]>> {
+    return get<Record<string, string[]>>(
+        `${process.env.TRASER_SERVICE_URL}/list/schemas`,
+        {
+            cache: { tags: ["traser-schemas"] },
             serveRaw: true,
             isPublic: true,
         }
@@ -1054,6 +1065,7 @@ export {
     getDarReviewsTeam,
     getDarReviewsUser,
     getSchemaFromTraser,
+    listSchemasFromTraser,
     updateDarApplicationTeam,
     updateDarAnswers,
     updateDarApplicationUser,

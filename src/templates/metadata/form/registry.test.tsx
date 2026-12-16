@@ -10,6 +10,7 @@ import { GatewayFormContext } from "./gateway/GatewayFormContext";
 import { gatewayInputs } from "./gateway/gatewayInputs";
 import {
     FALLBACK_TEMPLATE,
+    formSectionNames,
     formTemplateMeta,
     getFormTemplate,
 } from "./registry";
@@ -42,6 +43,15 @@ const CaptureSections = ({
     return null;
 };
 
+const CaptureNames = ({ onNames }: { onNames: (names: string[]) => void }) => {
+    const { sections } = useFormSections();
+    useEffect(
+        () => onNames(sections.map(({ name }) => name)),
+        [onNames, sections]
+    );
+    return null;
+};
+
 describe("form templates", () => {
     it("falls back to the generic template for a schema without one", () => {
         expect(
@@ -69,6 +79,30 @@ describe("form templates", () => {
                         resolveSchemaNode(node, schema).kind === "object"
                 )
                 .map(([name]) => name);
+
+        it("lists the sections the form shows", () => {
+            let shown: string[] = [];
+            render(
+                <MetadataFormProvider
+                    schema={schema}
+                    system={meta.system}
+                    sections={meta.sections}
+                    components={gatewayInputs}>
+                    <CaptureNames
+                        onNames={names => {
+                            shown = names;
+                        }}
+                    />
+                </MetadataFormProvider>
+            );
+
+            expect(
+                formSectionNames(schema, {
+                    partner: model,
+                    gwdmVersion: version,
+                })
+            ).toEqual(shown);
+        });
 
         it.each(sections)("renders the %s section", section => {
             const { Template } = template;

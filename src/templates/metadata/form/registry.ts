@@ -1,4 +1,5 @@
-import { createTemplateRegistry } from "@hdruk/gwdm-view";
+import { JSONSchemaDocument, createTemplateRegistry } from "@hdruk/gwdm-view";
+import { rootSections } from "@hdruk/metadata-onboard";
 import type { FormTemplateMeta } from "@hdruk/metadata-onboard";
 import { generatedTemplates } from "./registry.generated";
 
@@ -20,3 +21,15 @@ export const formTemplateMeta = (meta: unknown): FormTemplateMeta => ({
     ...DEFAULT_META,
     ...(meta as FormTemplateMeta),
 });
+
+export const formSectionNames = (
+    schema: JSONSchemaDocument,
+    template: { partner: string; gwdmVersion: string }
+): string[] => {
+    const { sections, system = [] } = formTemplateMeta(
+        getFormTemplate(template).meta
+    );
+    return (
+        sections ?? rootSections(schema).filter(name => !system.includes(name))
+    );
+};

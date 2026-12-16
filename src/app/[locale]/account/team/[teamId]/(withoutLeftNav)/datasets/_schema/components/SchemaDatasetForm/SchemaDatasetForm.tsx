@@ -38,6 +38,7 @@ import FormLegend from "@/components/FormLegend";
 import { MarkDownSanitizedWithHtml } from "@/components/MarkDownSanitizedWithHTML";
 import Typography from "@/components/Typography";
 import useModal from "@/hooks/useModal";
+import useSectionEvents from "@/hooks/useSectionEvents";
 import { errorNotification } from "@/services/api/utils";
 import notificationService from "@/services/notification";
 import { DataStatus } from "@/consts/application";
@@ -204,6 +205,8 @@ const FormShell = ({
         : tSchema("markReadyForReview");
     const [navbarHeight, setNavbarHeight] = useState("0");
     const { dirtyFields, isDirty } = methods.formState;
+
+    useSectionEvents(activeSection);
 
     useEffect(() => {
         const handleResize = () => {
