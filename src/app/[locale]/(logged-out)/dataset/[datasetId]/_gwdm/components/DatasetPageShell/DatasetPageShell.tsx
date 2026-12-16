@@ -35,6 +35,7 @@ import {
     GatewayTemplateMeta,
     GeneratedTemplate,
     getMetadataTemplate,
+    withSectionTitles,
 } from "@/templates/metadata/view/registry";
 import { DuoCodeDetails } from "../../lib/duoCodeDetails";
 import {
@@ -153,10 +154,16 @@ const DatasetPageShell = ({
         versions: [facts.legacyVersion],
     };
 
+    // The template's own section headings, for the content and the nav alike.
+    const viewSchema = withSectionTitles(
+        schema ?? {},
+        (resolved.meta as GatewayTemplateMeta).sectionTitles
+    );
+
     const { Template } = resolved;
     const components = (resolved.makeComponents ?? makeBaseComponents)({
         data,
-        schema: schema ?? {},
+        schema: viewSchema,
         duoCodeDetails,
         partnerExtras: dataset.partner_extras ?? null,
     });
@@ -208,7 +215,7 @@ const DatasetPageShell = ({
                             <SectionNav
                                 sections={resolved.meta.sections}
                                 data={data}
-                                schema={schema ?? {}}
+                                schema={viewSchema}
                                 Nav={ActiveListSidebar}
                                 sx={navSx}
                             />
@@ -271,7 +278,7 @@ const DatasetPageShell = ({
                             }}>
                             <Template
                                 data={data}
-                                schema={schema ?? {}}
+                                schema={viewSchema}
                                 title={facts.title}
                                 components={components}
                             />

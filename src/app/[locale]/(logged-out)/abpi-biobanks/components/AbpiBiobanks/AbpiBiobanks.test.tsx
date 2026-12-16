@@ -144,6 +144,11 @@ describe("AbpiBiobanks", () => {
                             ...hit,
                             metadata: {
                                 ...hit.metadata,
+                                summary: {
+                                    ...hit.metadata.summary,
+                                    title: "Example Tissue Bank",
+                                    shortTitle: "ETB",
+                                },
                                 additional: {
                                     partner: {
                                         context: "ABPI",
@@ -172,6 +177,10 @@ describe("AbpiBiobanks", () => {
             await screen.findByText("Population size: ~2,000 participants")
         ).toBeInTheDocument();
         expect(screen.getByText("BioSamples: Saliva")).toBeInTheDocument();
+        // Full name first, then the acronym in brackets.
+        expect(
+            screen.getByRole("link", { name: "Example Tissue Bank (ETB)" })
+        ).toHaveAttribute("href", `/dataset/${hit._id}`);
         expect(
             screen.queryByRole("button", { name: /^Actions/ })
         ).not.toBeInTheDocument();
@@ -231,6 +240,15 @@ describe("AbpiBiobanks", () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(/The directory is not intended to be exhaustive/)
+        ).toBeInTheDocument();
+        // ABPI's wording: dated to publication, January 2027.
+        expect(
+            screen.getByText(
+                /correct as of January 2027, when the directory was published\./
+            )
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/Details may change after this date,/)
         ).toBeInTheDocument();
         expect(
             screen.queryByText("Survey carried out by RAND Europe for ABPI.")
