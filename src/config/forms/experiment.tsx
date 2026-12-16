@@ -37,13 +37,16 @@ let formSections: Promise<OptionsType[]> | undefined;
 
 const datasetFormSections = () => {
     if (!formSections) {
-        formSections = getDatasetFormSectionsAction();
+        formSections = getDatasetFormSectionsAction().catch(() => {
+            formSections = undefined;
+            return [];
+        });
     }
     return formSections;
 };
 
 const datasetPageSections = (paths: string[]) =>
-    paths.some(path => DATASET_PAGE.test(path))
+    paths.length > 0 && paths.every(path => DATASET_PAGE.test(path))
         ? datasetFields.map(({ sectionName }) => ({
               value: sectionName,
               label: sectionName,
