@@ -207,7 +207,7 @@ interface Link {
 }
 
 /** Links as a list of links, titled where the survey gave a title. */
-const LinkList = ({ value }: RendererProps) => (
+const LinkList = ({ value }: Pick<RendererProps, "value">) => (
     <Box component="ul" sx={{ m: 0, pl: 2 }}>
         {(Array.isArray(value) ? (value as Link[]) : [])
             .filter(link => link?.url)
@@ -247,26 +247,65 @@ export interface SizeTile {
     inferred: string[];
 }
 
+/** The text split at ";" and line breaks, except inside brackets. */
+const splitParts = (text: string): string[] => {
+    const parts: string[] = [];
+    let depth = 0;
+    let part = "";
+
+    Array.from(text).forEach(char => {
+        if (char === "(" || char === "[") depth += 1;
+        if ((char === ")" || char === "]") && depth > 0) depth -= 1;
+        if (depth === 0 && (char === ";" || char === "\n")) {
+            parts.push(part);
+            part = "";
+        } else {
+            part += char;
+        }
+    });
+
+    return [...parts, part];
+};
+
 /**
- * The size answer split at ";" into tiles, each with its leading count pulled
- * out. Null when no part starts with a count, so the answer is shown as text.
+ * The size answer as tiles, each led by a count: a new tile starts at each
+ * part (split at ";" or a line break, outside brackets) that starts with a
+ * count. A part without one qualifies the count before it, as the survey
+ * also uses ";" as ordinary punctuation, so it joins that tile's caption.
+ * Only text before the first count gets a tile of its own. Null when no
+ * part starts with a count, so the answer is shown as text.
  */
 export const sizeTiles = (text: string): SizeTile[] | null => {
-    const tiles = text
-        .split(/;|\n/)
-        .map(part => {
-            const inferred = inferredLabels(part);
-            const clean = part.replace(new RegExp(INFERRED_TAG), "").trim();
-            const match = clean.match(LEADING_COUNT);
-            if (!match) return { caption: clean || undefined, inferred };
-            const caption = match[2].replace(/^[\s:,–-]+/, "").trim();
-            return {
-                number: match[1].trim(),
-                caption: caption || undefined,
-                inferred,
-            };
-        })
-        .filter(tile => tile.number || tile.caption || tile.inferred.length);
+    const tiles: SizeTile[] = [];
+
+    splitParts(text).forEach(part => {
+        const inferred = inferredLabels(part);
+        const clean = part.replace(new RegExp(INFERRED_TAG), "").trim();
+        if (!clean && !inferred.length) return;
+
+        const match = clean.match(LEADING_COUNT);
+        const previous = tiles[tiles.length - 1];
+
+        if (!match && previous) {
+            previous.caption = [previous.caption, clean]
+                .filter(Boolean)
+                .join("; ");
+            previous.inferred.push(...inferred);
+            return;
+        }
+
+        if (!match) {
+            tiles.push({ caption: clean || undefined, inferred });
+            return;
+        }
+
+        const caption = match[2].replace(/^[\s:,–-]+/, "").trim();
+        tiles.push({
+            number: match[1].trim(),
+            caption: caption || undefined,
+            inferred,
+        });
+    });
 
     return tiles.some(tile => tile.number) ? tiles : null;
 };
@@ -408,6 +447,9 @@ export const makeComponents = (ctx: MetadataViewContext): AbpiVocabulary => {
         const place = [...nations, location].filter(Boolean).join(" · ");
         const isLongitudinal =
             textAt(ctx.data, FOLLOW_UP_PATH)?.toLowerCase() === "yes";
+        const links: unknown = get(ctx.data, LINKS_PATH);
+        const hasLinks =
+            Array.isArray(links) && links.some(link => (link as Link)?.url);
 
         const categoryRows = [
             {
@@ -473,6 +515,14 @@ export const makeComponents = (ctx: MetadataViewContext): AbpiVocabulary => {
                                 {source}
                             </Typography>
                         )}
+                    </Box>
+                )}
+
+                {/* At the top, for easy access to the resource itself. */}
+                {hasLinks && (
+                    <Box sx={{ p: 0 }}>
+                        <Caption>{labelAt(ctx.schema, LINKS_PATH)}</Caption>
+                        <LinkList value={links} />
                     </Box>
                 )}
 

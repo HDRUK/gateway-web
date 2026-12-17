@@ -41,6 +41,8 @@ interface ResultCardProps {
     details?: ReactNode;
     /** Shown beside the title, e.g. a badge or link. */
     titleAside?: ReactNode;
+    /** The title to show instead of the dataset's short title. */
+    title?: string;
 }
 
 const TRANSLATION_PATH = "pages.search.components.ResultCard";
@@ -54,6 +56,7 @@ const ResultCard = ({
     hideCustodian = false,
     details,
     titleAside,
+    title,
 }: ResultCardProps) => {
     const t = useTranslations(TRANSLATION_PATH);
     const pathname = usePathname();
@@ -198,6 +201,7 @@ const ResultCard = ({
         highlight?.description?.[0] ??
         metadata.summary.abstract;
     const datasetAliases = metadata.summary.datasetAliases;
+    const displayTitle = title || metadata.summary.shortTitle;
     const linkHref = `/${RouteName.DATA_CUSTODIANS_ITEM}/${team.id}`;
 
     return (
@@ -206,7 +210,7 @@ const ResultCard = ({
             alignItems="flex-start">
             <section
                 style={{ width: "100%" }}
-                aria-description={`Result for ${metadata.summary.shortTitle}`}>
+                aria-description={`Result for ${displayTitle}`}>
                 <ListItemText
                     disableTypography
                     sx={{ padding: 2, paddingBottom: 1, m: 0 }}
@@ -245,7 +249,7 @@ const ResultCard = ({
                                                 sm: 0,
                                                 md: 1,
                                             }}>
-                                            {metadata.summary.shortTitle}
+                                            {displayTitle}
                                         </Link>
                                     </h3>
                                     {titleAside}
@@ -286,9 +290,9 @@ const ResultCard = ({
                                     aria-label={
                                         isInLibrary
                                             ? t("removeFromLibrary")
-                                            : `${t("addToLibrary")} for ${
-                                                  metadata.summary.shortTitle
-                                              }`
+                                            : `${t(
+                                                  "addToLibrary"
+                                              )} for ${displayTitle}`
                                     }
                                     // color="secondary"
                                     startIcon={
@@ -307,9 +311,9 @@ const ResultCard = ({
                                 </Button>
                                 {!hideActions && (
                                     <Button
-                                        aria-label={`${t("actions")} for ${
-                                            metadata.summary.shortTitle
-                                        }`}
+                                        aria-label={`${t(
+                                            "actions"
+                                        )} for ${displayTitle}`}
                                         startIcon={
                                             <SpeechBubbleIcon
                                                 sx={{ fill: "white" }}
@@ -337,7 +341,7 @@ const ResultCard = ({
                                         }
                                         menuItems={menuItems}
                                         anchorElement={anchorElement}
-                                        title={metadata.summary.shortTitle}
+                                        title={displayTitle}
                                         stopPropagation
                                     />
                                 )}

@@ -23,6 +23,8 @@ export const meta = {
   // Nothing to request: no access buttons, stats or mind map, whatever the
   // record's recordType says (ingested entries may not carry one).
   libraryOnly: true,
+  // The schema's "Cohort or biobank (ABPI)" read as a tag on every entry.
+  sectionTitles: { abpi: "Cohort or biobank" },
 };
 
 <AbpiFacts
@@ -42,7 +44,8 @@ export const meta = {
     publisher is the team that hosts the entries, which isn't advertised. */}
 <DatasetSection name="summary" exclude={["populationSize", "publisher"]} />
 
-<DatasetSection name="abpi" />
+{/* The resource's links lead the key facts, so they aren't repeated here. */}
+<DatasetSection name="abpi" exclude={["links"]} />
 
 <DatasetSection name="linkage" />
 
