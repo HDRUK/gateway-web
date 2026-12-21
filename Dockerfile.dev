@@ -1,14 +1,21 @@
+# Local development image, used by the Tiltfile only (see gateway-api-2's
+# docs/SETUP/LOCAL_KUBERNETES.md). Dependencies are installed here, for
+# Linux; Tilt then syncs only the source folders, never node_modules or .next.
 FROM node:24.13.1-alpine
 
-RUN mkdir -p /usr/src
 WORKDIR /usr/src
+
+ENV NODE_ENV=development \
+    NEXT_TELEMETRY_DISABLED=1 \
+    HUSKY=0
+
+# Dependencies first, so a source-only rebuild doesn't reinstall them.
+COPY package.json package-lock.json ./
+RUN npm install --no-audit --no-fund
 
 COPY . /usr/src
 
-ENV NODE_ENV=development
-
-RUN npm install
 RUN npm run seeder
 # RUN npm run build:widget
 EXPOSE 3000
-CMD npm run dev
+CMD ["npm", "run", "dev"]

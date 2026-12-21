@@ -599,6 +599,43 @@ describe("DatasetPageShell", () => {
                         .getAttribute("href")
                 ).toBe("#section-abpi");
             });
+
+            // Feedback: the weblink belongs at the top for easy access.
+            it("leads with the resource's links", () => {
+                renderAbpi();
+
+                expect(
+                    within(panel()).getByRole("link", {
+                        name: "Biobank website",
+                    })
+                ).toHaveAttribute("href", "https://biobank.example.com/");
+                expect(
+                    within(panel()).getByRole("link", {
+                        name: "https://directory.example.org/biobank/ercb",
+                    })
+                ).toBeInTheDocument();
+            });
+        });
+
+        // Feedback: "(ABPI)" read as a tag on every entry. The schema keeps
+        // it to tell the section apart in its docs; the page drops it.
+        it("heads the survey section without the (ABPI) tag, in the nav too", () => {
+            const { container } = renderAbpi();
+            const abpi = container.querySelector(
+                "#section-abpi"
+            ) as HTMLElement;
+            const nav = screen.getByTestId("section-nav");
+
+            expect(
+                within(abpi).getByRole("heading", {
+                    level: 2,
+                    name: "Cohort or biobank",
+                })
+            ).toBeInTheDocument();
+            expect(
+                within(nav).getByRole("button", { name: "Cohort or biobank" })
+            ).toBeInTheDocument();
+            expect(screen.queryByText(/\(ABPI\)/)).not.toBeInTheDocument();
         });
 
         it("shows the survey answers under their schema labels", () => {
@@ -696,20 +733,24 @@ describe("DatasetPageShell", () => {
             ).toBeInTheDocument();
         });
 
-        it("lists each link once, under its title", () => {
+        it("lists each link once, under its title, at the top only", () => {
             const { container } = renderAbpi();
             const abpi = container.querySelector(
                 "#section-abpi"
             ) as HTMLElement;
 
             expect(
-                within(abpi).getByRole("link", { name: "Biobank website" })
-            ).toHaveAttribute("href", "https://biobank.example.com/");
+                screen.getAllByRole("link", { name: "Biobank website" })
+            ).toHaveLength(1);
             expect(
-                within(abpi).getAllByRole("link", {
+                screen.getAllByRole("link", {
                     name: "https://directory.example.org/biobank/ercb",
                 })
             ).toHaveLength(1);
+            // Moved to the key facts, not repeated in the survey section.
+            expect(
+                within(abpi).queryByRole("link", { name: "Biobank website" })
+            ).not.toBeInTheDocument();
             expect(within(abpi).queryByRole("table")).not.toBeInTheDocument();
         });
 

@@ -54,8 +54,42 @@ The API also caps each experiment at 50 Helpdesk tickets an hour; see gateway-ap
 | When the page loads                         | Straight away                                                                                                                 |
 | After a delay                               | After `delaySeconds` on the page                                                                                              |
 | When they are about to leave (desktop only) | When the pointer leaves through the top of the window (towards the tabs, address bar or close button). Never on touch devices |
+| When something happens on the page          | When the page reports the chosen event, for the chosen section or any section if it is left empty                             |
 
 Exit intent is a guess, not a guarantee: switching tabs or reaching for the bookmarks bar also triggers it, and phones have no pointer to track. Keep exit-intent prompts to one short question.
+
+### Events
+
+Some screens change without changing the URL, such as the sections of the dataset form, so a page can report moments in it instead. The trigger is stored as `{ on: "event", event, target? }`. The page calls `emitExperimentEvent(event, target)` from `@hdruk/experiments` and the prompt opens when both match. The page still has to match **Pages**. A moment reported before prompts have loaded is missed, such as the form's intro screen or the page section in view on load, so use **When the page loads** for those.
+
+| Event           | Admin label                   | Target                                                                    | Reported by                                                                                             |
+| --------------- | ----------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `section.enter` | They open a form section      | Section's schema name, e.g. `summary`, `enrichmentAndLinkage`             | Schema dataset form (create, edit and collab), not the legacy `CreateDataset` form                      |
+| `section.leave` | They leave a form section     | The section they left                                                     | Schema dataset form (create, edit and collab), not the legacy `CreateDataset` form                      |
+| `section.view`  | They scroll to a page section | The section's heading in the page's Bookmarks, e.g. `Structural Metadata` | `ActiveListSidebar`: dataset, collection, tool, data use, publication, data custodian and network pages |
+
+`useSectionEvents(section)` (`src/hooks/useSectionEvents.ts`) reports the form's sections: `section.leave` for the old section, then `section.enter` for the new one, once per change. Nothing is reported when the form unmounts, so leaving the page never opens a prompt on the way out.
+
+For the two form-section events, **Section** is a dropdown of every section the form can show, plus **Any section**. `getDatasetFormSectionsAction` takes the schemas the web knows (`SCHEMA_NAME` and `PARTNER_SCHEMAS`, without CROCOD, which the form never offers), picks each one's latest version from Traser's `/list/schemas` (the same rule the API uses for the form), and applies the form's own rule to each with `formSectionNames` (`src/templates/metadata/form/registry.ts`): the template's `sections`, else the schema's root sections minus its `system` fields. Sections are merged by name; one that only some schemas have shows them in brackets, e.g. `Linkage (PRUK)`. Targets match by name alone, so a section shared by several schemas fires in all of them. The list is loaded once per session, so if Traser fails, **Section** stays free text until the page is reloaded. If the call itself fails, the next visit to the form tries again.
+
+`useSectionViewEvents(items)` (`src/hooks/useSectionViewEvents.ts`), called by the shared Bookmarks sidebar, reports `section.view` once per section per page view, when the section's top passes the middle of the screen (one `IntersectionObserver`, which stops watching each section once it has fired). Clicking a section in Bookmarks counts as viewing it, even one at the bottom of the page that can never reach the middle. The hook reports it once scrolling has been idle for 150ms, because a prompt that opened mid-scroll would lock the page and stop the jump short. The sections the jump passes are not reported. They stay watched, so scrolling back to one still reports it. When every entry in **Pages** is the public dataset page (`/en/dataset/…`), **Section** is a dropdown of that page's section names from `datasetFields` (`dataset/[datasetId]/config.tsx`). Other Bookmarks pages, a mix of pages, and a partner view template with its own headings need them typed.
+
+The admin form has no code for any one event. Everything about each event lives in its entry in `EVENTS` (`src/config/forms/experiment.tsx`):
+
+| Field      | What it does                                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`    | The `ExperimentEvent` it stores                                                                                                                             |
+| `label`    | Its option in **Event**                                                                                                                                     |
+| `pages`    | A pattern for the pages that report it, from `src/consts/experiments.ts` (built from `RouteName`)                                                           |
+| `sections` | Optional. Given **Pages**, returns the **Section** dropdown options, or a promise of them. An empty list, or no `sections`, leaves **Section** as free text |
+
+**Event** only offers the events that some page in **Pages** reports. A path with `**` could cover any page, so it counts for every event. With **Pages** empty, every event is offered. When none is reported, **When something happens on the page** is hidden from **Show**. If **Pages** changes so that the chosen event is no longer reported, the form switches to the first event that is and clears **Section**. An existing experiment whose **Pages** reports no event keeps its saved event on show, so editing it never blanks the field.
+
+To report a new kind of event:
+
+1. Add it to `ExperimentEvent`.
+2. Call `emitExperimentEvent` where it happens.
+3. Add an entry to `EVENTS`. If its pages have no pattern yet, add one to `src/consts/experiments.ts`. If a page starts reporting an existing event, widen that event's pattern, or the admin won't offer the event for that page.
 
 ## Not showing a prompt again
 

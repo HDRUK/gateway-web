@@ -1,7 +1,9 @@
 import userEvent from "@testing-library/user-event";
 import mockRouter from "next-router-mock";
 import ProvidersDialog from "@/modules/ProvidersDialog";
+import { CUSTOMER_PORTAL_REPORT_BUG_URL } from "@/config/hrefs";
 import { render, screen, waitFor } from "@/utils/testUtils";
+import { FeatureProvider } from "@/providers/FeatureProvider";
 
 jest.mock("@/hooks/useAuth", () => ({
     __esModule: true,
@@ -50,5 +52,28 @@ describe("ProvidersDialog", () => {
         await waitFor(() => {
             expect(mockRouter.route).toContain("linkedin");
         });
+    });
+    it("should link to the helpdesk for sign-in problems", async () => {
+        render(<ProvidersDialog />);
+
+        expect(
+            (await screen.findByText("Contact us")).closest("a")
+        ).toHaveAttribute("href", CUSTOMER_PORTAL_REPORT_BUG_URL);
+    });
+    it("should still link to the helpdesk when sign in is unavailable", async () => {
+        render(
+            <FeatureProvider feature={{ isLoginDisabled: true }}>
+                <ProvidersDialog />
+            </FeatureProvider>
+        );
+
+        expect(
+            await screen.findByText("Sign in is temporarily unavailable", {
+                exact: false,
+            })
+        ).toBeInTheDocument();
+        expect(
+            (await screen.findByText("Contact us")).closest("a")
+        ).toHaveAttribute("href", CUSTOMER_PORTAL_REPORT_BUG_URL);
     });
 });
