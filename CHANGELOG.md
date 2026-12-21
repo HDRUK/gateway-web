@@ -1,3 +1,12 @@
+## [2.55.0](https://github.com/HDRUK/gateway-web/compare/v2.54.0...v2.55.0) (2026-12-21)
+
+### ✨ Features
+
+* **GAT-10001:** show feedback prompts on section events (#1788) ([a5e0074](https://github.com/HDRUK/gateway-web/commit/a5e007469617d10902ef974690dc74db552e4e9f)), closes [GAT-10001](undefinedGAT-10001)
+* **GAT-10011:** partner feedback (#1787) ([42fe6d6](https://github.com/HDRUK/gateway-web/commit/42fe6d60a6ab74c1198ddcb0c35ce12423e2b139)), closes [GAT-10011](undefinedGAT-10011)
+* **GAT-9973:** Add login help link to sign-in modal (#1785) ([71bca10](https://github.com/HDRUK/gateway-web/commit/71bca1067fe82d1b070204a6aad27e933bda4d0e)), closes [GAT-9973](undefinedGAT-9973)
+* **GAT-9999:** Tilt/Helm rework (#1786) ([2878617](https://github.com/HDRUK/gateway-web/commit/2878617a2ca58c7e2816a62cc7cf65d46338946c)), closes [GAT-9999](undefinedGAT-9999)
+
 ## [2.54.0](https://github.com/HDRUK/gateway-web/compare/v2.53.0...v2.54.0) (2026-12-10)
 
 ### ✨ Features
